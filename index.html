@@ -2512,10 +2512,12 @@ body.ms-edit [contenteditable=true]{outline:1px dashed rgba(0,188,212,.7);cursor
   'use strict';
   const BUCKET = 'hero', TABLE = 'hero_slides', MAX_MB = 8;
   const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', jfif: 'image/jpeg', pjpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', bmp: 'image/bmp' };
-  let sb = null, slides = [], interval = 5, timer = null, cur = 0;
+  let sb = null, slides = [], interval = 5, timer = null, cur = 0, dbError = null;
+  const HERO_SQL = "create table if not exists public.hero_slides (id uuid primary key default gen_random_uuid(), image_url text not null, image_path text, position int default 0, active boolean default true, created_at timestamptz default now());\nalter table public.hero_slides enable row level security;\ndrop policy if exists pub_read on public.hero_slides; create policy pub_read on public.hero_slides for select using (true);\ndrop policy if exists admin_all on public.hero_slides; create policy admin_all on public.hero_slides for all to authenticated using (true) with check (true);\ninsert into storage.buckets (id, name, public) values ('hero','hero',true) on conflict (id) do update set public = true;\ndrop policy if exists hero_read on storage.objects; create policy hero_read on storage.objects for select using (bucket_id = 'hero');\ndrop policy if exists hero_insert on storage.objects; create policy hero_insert on storage.objects for insert to authenticated with check (bucket_id = 'hero');\ndrop policy if exists hero_update on storage.objects; create policy hero_update on storage.objects for update to authenticated using (bucket_id = 'hero');\ndrop policy if exists hero_delete on storage.objects; create policy hero_delete on storage.objects for delete to authenticated using (bucket_id = 'hero');\n";
 
   const css = document.createElement('style');
   css.textContent = `
+  #notification{z-index:20000!important}
   .hero{overflow:hidden}
   .hc-slides{position:absolute;inset:0;z-index:0}
   .hc-slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.2s ease;transform:scale(1)}
@@ -2542,7 +2544,9 @@ body.ms-edit [contenteditable=true]{outline:1px dashed rgba(0,188,212,.7);cursor
   const toast = (m, err) => {
     const x = document.getElementById('notification'), t = document.getElementById('notificationMessage'); if (!x) return;
     t.textContent = m; x.style.transform = 'translateX(0)'; x.style.borderLeftColor = err ? '#dc2626' : '#00bcd4';
-    setTimeout(() => x.style.transform = 'translateX(400px)', 3000);
+    setTimeout(() => x.style.transform = 'translateX(400px)', 4000);
+    const b = document.getElementById('hcMsg');
+    if (b) { b.textContent = m; b.style.display = 'block'; b.style.background = err ? '#fee2e2' : '#d1fae5'; b.style.color = err ? '#991b1b' : '#065f46'; }
   };
   const extOf = n => (n.split('.').pop() || '').toLowerCase();
 
@@ -2574,8 +2578,9 @@ body.ms-edit [contenteditable=true]{outline:1px dashed rgba(0,188,212,.7);cursor
   }
 
   async function loadAll() {
-    const { data } = await sb.from(TABLE).select('*').order('position', { ascending: true }).order('created_at', { ascending: true });
-    slides = data || [];
+    const r0 = await sb.from(TABLE).select('*').order('position', { ascending: true }).order('created_at', { ascending: true });
+    dbError = r0.error ? r0.error.message : null;
+    slides = r0.data || [];
     const r = await sb.from('site_content').select('data').eq('key', 'hero_settings').maybeSingle();
     if (r.data && r.data.data && r.data.data.interval) interval = +r.data.data.interval || 5;
   }
@@ -2590,17 +2595,20 @@ body.ms-edit [contenteditable=true]{outline:1px dashed rgba(0,188,212,.7);cursor
     const e = MIME[ext] ? ext : 'jpg';
     const path = 'slides/' + Date.now() + '_' + Math.random().toString(36).slice(2, 7) + '.' + e;
     const { error } = await sb.storage.from(BUCKET).upload(path, file, { contentType: MIME[e], cacheControl: '3600', upsert: false });
-    if (error) throw error;
+    if (error) { const m = error.message || ''; throw new Error(/bucket not found/i.test(m) ? 'Le stockage hero n\'existe pas : exécutez le SQL (bouton orange ci-dessus).' : /row-level|policy|jwt|unauthor/i.test(m) ? 'Session admin expirée : cliquez Déconnexion puis reconnectez-vous.' : 'Upload : ' + m); }
     return { path, url: sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl };
   }
 
   async function addFiles(files) {
+    const s = await sb.auth.getSession();
+    if (!(s.data && s.data.session)) { toast('Session admin expirée : cliquez Déconnexion puis reconnectez-vous avec admin@medisoft.com', true); return; }
+    toast('⏳ Envoi de ' + files.length + ' image(s) en cours...');
     let pos = slides.reduce((m, s) => Math.max(m, s.position || 0), 0), ok = 0;
     for (const f of files) {
       try {
         const u = await uploadFile(f);
         const { error } = await sb.from(TABLE).insert({ image_url: u.url, image_path: u.path, position: ++pos, active: true });
-        if (error) throw error; ok++;
+        if (error) { const m = error.message || ''; throw new Error(/does not exist|schema cache|hero_slides/i.test(m) ? 'La table hero_slides n\'existe pas : exécutez le SQL (bouton orange ci-dessus).' : /row-level|policy|jwt/i.test(m) ? 'Session admin expirée : cliquez Déconnexion puis reconnectez-vous.' : 'Base : ' + m); } ok++;
       } catch (e) { toast(e.message || 'Erreur upload', true); }
     }
     if (ok) toast('✅ ' + ok + ' image(s) ajoutée(s)');
@@ -2641,6 +2649,8 @@ body.ms-edit [contenteditable=true]{outline:1px dashed rgba(0,188,212,.7);cursor
   function renderAdmin() {
     const pane = document.getElementById('hcPane'); if (!pane) return;
     pane.innerHTML = `<div class="admin-section"><h3><i class="fas fa-images"></i> Carrousel d'accueil</h3>
+      <div id="hcMsg" style="display:none;padding:12px 16px;border-radius:10px;margin-bottom:14px;font-weight:600"></div>
+      ${dbError ? '<div style="background:#fef3c7;color:#92400e;border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:.9rem">⚠️ La base du carrousel n\'est pas prête (' + dbError.replace(/</g, '&lt;') + ').<br>Cliquez sur le bouton, collez (Ctrl+V) dans Supabase SQL Editor, cliquez <b>Run</b>, puis rechargez la page.<br><button id="hcSql" style="margin-top:10px;padding:9px 16px;border:0;border-radius:10px;background:#f59e0b;color:#fff;font-weight:700;cursor:pointer">Copier le SQL et ouvrir Supabase</button></div>' : ''}
       <div class="hc-admin-bar">
         <input type="file" id="hcFiles" multiple accept="image/*,.jfif,.jpg,.jpeg,.png,.webp,.gif,.avif" hidden>
         <button class="btn-add" id="hcAdd" style="margin:0"><i class="fas fa-plus"></i> Ajouter des images</button>
@@ -2659,9 +2669,14 @@ body.ms-edit [contenteditable=true]{outline:1px dashed rgba(0,188,212,.7);cursor
             <button class="del" data-a="del" data-id="${s.id}">🗑</button>
           </div></div>`).join('') + '</div>' : '<p class="hc-empty">Aucune image. Le fond par défaut est affiché sur le site. Ajoutez vos photos pour activer le carrousel.</p>'}
     </div>`;
+    const sqlBtn = pane.querySelector('#hcSql');
+    if (sqlBtn) sqlBtn.onclick = () => {
+      (navigator.clipboard ? navigator.clipboard.writeText(HERO_SQL) : Promise.reject()).catch(() => { const a = document.createElement('textarea'); a.value = HERO_SQL; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); });
+      window.open('https://supabase.com/dashboard/project/baudravtjntovobysfdn/sql/new', '_blank');
+    };
     const inp = pane.querySelector('#hcFiles');
     pane.querySelector('#hcAdd').onclick = () => inp.click();
-    inp.onchange = () => { if (inp.files.length) addFiles([...inp.files]); };
+    inp.onchange = async () => { if (inp.files.length) { await addFiles([...inp.files]); inp.value = ''; } };
     pane.querySelector('#hcInt').onchange = e => saveInterval(e.target.value);
     pane.querySelectorAll('[data-rep]').forEach(i => i.onchange = () => replaceFile(i.dataset.rep, i.files[0]));
     pane.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
