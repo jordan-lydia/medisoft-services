@@ -421,7 +421,8 @@
 <body>
     <div class="loader-wrapper" id="loader"><div class="loader"></div></div>
 
-    <div class="admin-badge" id="adminBadge" onclick="openAdminPanel()"><i class="fas fa-user-shield"></i></div>
+    <!-- BOUTON ADMIN AVEC ONCLICK DIRECT -->
+    <div class="admin-badge" id="adminBadge" onclick="handleAdminClick()"><i class="fas fa-user-shield"></i></div>
 
     <div class="admin-panel" id="adminPanel">
         <div class="admin-container" id="adminContainer"></div>
@@ -1082,6 +1083,7 @@
 
         // Credentials admin (auth locale, pas Supabase Auth)
         const ADMIN_EMAIL = 'admin@medisoft.com';
+        const ADMIN_PASSWORD = 'admin123'; // <--- MODIFIEZ ICI VOTRE MOT DE PASSE
         const ADMIN_SESSION_KEY = 'medisoftAdminSession';
 
         let supabaseClient = null;
@@ -1103,7 +1105,7 @@
         let teamsData = [];
         let actualitesData = [];
         let autresServicesData = [];
-        let heroImagesData = []; // Nouvelle variable pour le carrousel
+        let heroImagesData = []; 
         let visitorCount = 0;
         let heroCarouselInterval = null;
         let currentSlideIndex = 0;
@@ -1228,7 +1230,6 @@
                 renderHeroCarousel();
             } catch (error) {
                 console.error("Erreur chargement carrousel:", error);
-                // Fallback en cas d'erreur
                 const container = document.getElementById('heroCarouselBg');
                 if (container && container.innerHTML === '') {
                     container.innerHTML = `<div class="carousel-slide active" style="background-image: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80');"></div>`;
@@ -1241,7 +1242,6 @@
             if (!container) return;
 
             if (heroImagesData.length === 0) {
-                // Image par défaut si aucune image n'est configurée
                 container.innerHTML = `<div class="carousel-slide active" style="background-image: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80');"></div>`;
                 return;
             }
@@ -1263,7 +1263,7 @@
                 slides[currentSlideIndex].classList.remove('active');
                 currentSlideIndex = (currentSlideIndex + 1) % slides.length;
                 slides[currentSlideIndex].classList.add('active');
-            }, 5000); // 5 secondes
+            }, 5000); 
         }
 
         // Gestion Admin du Carrousel
@@ -1295,17 +1295,14 @@
                 const fileName = `hero_${Date.now()}.${fileExt}`;
                 const filePath = `hero-carousel/${fileName}`;
 
-                // 1. Upload Storage
                 const { error: uploadError } = await supabaseClient.storage
-                    .from(SUPABASE_BUCKET) // Utilise le bucket 'documents' existant
+                    .from(SUPABASE_BUCKET) 
                     .upload(filePath, file, { cacheControl: '3600', upsert: false });
 
                 if (uploadError) throw uploadError;
 
-                // 2. Récupérer l'URL
                 const { data: urlData } = supabaseClient.storage.from(SUPABASE_BUCKET).getPublicUrl(filePath);
                 
-                // 3. Insérer en base
                 const { error: dbError } = await supabaseClient.from('hero_carousel').insert({
                     image_url: urlData.publicUrl
                 });
@@ -1314,8 +1311,8 @@
 
                 showNotification("✅ Image ajoutée au carrousel !");
                 fileInput.value = '';
-                await loadHeroCarousel(); // Recharger le front
-                await renderAdminHeroList(); // Rafraîchir l'admin
+                await loadHeroCarousel(); 
+                await renderAdminHeroList(); 
 
             } catch (error) {
                 console.error("Erreur upload image:", error);
@@ -1368,7 +1365,6 @@
             }
         }
 
-        // Exposition globale
         window.uploadHeroImage = uploadHeroImage;
         window.deleteHeroImage = deleteHeroImage;
         window.renderAdminHeroList = renderAdminHeroList;
@@ -1535,7 +1531,7 @@
         window.submitServiceRequest = submitServiceRequest;
 
         // =====================================================================
-        // AUTRES SERVICES (formulaire personnalisé) — via Supabase
+        // AUTRES SERVICES (formulaire personnalisé)
         // =====================================================================
         function openOtherServicesModal() {
             document.getElementById('otherServicesModal').style.display = 'block';
@@ -1604,238 +1600,43 @@
         }
         window.submitOtherServiceRequest = submitOtherServiceRequest;
 
-        async function loadAutresServices() {
-            try {
-                const { data, error } = await supabaseClient
-                    .from('autres_services')
-                    .select('*')
-                    .order('timestamp', { ascending: false });
-                if (error) throw error;
-                autresServicesData = (data || []).map(a => ({
-                    id: a.id, fullName: a.full_name, email: a.email, phone: a.phone,
-                    serviceTitle: a.service_title, description: a.description,
-                    status: a.status, timestamp: a.timestamp, dateFormatted: a.date_formatted
-                }));
-            } catch (error) {
-                console.error("Erreur chargement autres services:", error);
-                autresServicesData = [];
-            }
-        }
-
-        window.updateAutresServiceStatus = async function(id, newStatus) {
-            try { await supabaseClient.from('autres_services').update({ status: newStatus }).eq('id', id); } catch (e) {}
-            await loadAutresServices(); renderAdminPanel();
-            showNotification(`Statut mis à jour : ${newStatus === 'contacted' ? 'Contacté' : 'En attente'}`);
-        };
-
-        window.deleteAutresService = async function(id) {
-            if (!confirm("Supprimer cette demande ?")) return;
-            try { await supabaseClient.from('autres_services').delete().eq('id', id); } catch (e) {}
-            await loadAutresServices(); renderAdminPanel();
-            showNotification("Demande supprimée");
-        };
-
-        window.replyToAutresService = function(email, name, serviceTitle) {
-            window.open(`mailto:${email}?subject=Medisoft Services - Votre demande : ${encodeURIComponent(serviceTitle)}&body=Bonjour ${encodeURIComponent(name)},%0D%0A%0D%0AMerci pour votre demande concernant "${serviceTitle}".%0D%0A%0D%0ACordialement,%0D%0AMedisoft Services Sarl`, '_blank');
-        };
-
-        window.refreshAutresServices = async function() { await loadAutresServices(); renderAdminPanel(); };
-
-        // =====================================================================
-        // INITIALISATION DES TABLES SUPABASE (seed si vides)
-        // =====================================================================
-        async function initializeSupabaseCollections() {
-            try {
-                // Services
-                const { data: svc } = await supabaseClient.from('services').select('id').limit(1);
-                if (!svc || svc.length === 0) {
-                    const defaultServices = [
-                        { title: "Conseil Informatique", description: "Audit technique, stratégie IT et accompagnement personnalisé", icon: "fa-lightbulb", image: "Conseil Informatique.jpeg" },
-                        { title: "Maintenance Réseaux", description: "Gestion complète de votre infrastructure réseau et sécurité", icon: "fa-server", image: "Maintenance & Administration Réseaux (7).jpeg" },
-                        { title: "Caméras de Surveillance", description: "Solutions de vidéosurveillance haute définition", icon: "fa-camera", image: "Installation de Caméras de Surveillance.jpeg" },
-                        { title: "Systèmes Embarqués", description: "Conception de solutions IoT sur mesure", icon: "fa-microchip", image: "Systèmes Embarqués (5).jpeg" }
-                    ];
-                    await supabaseClient.from('services').insert(defaultServices);
-                }
-                // Partenaires
-                const { data: prt } = await supabaseClient.from('partners').select('id').limit(1);
-                if (!prt || prt.length === 0) {
-                    await supabaseClient.from('partners').insert([
-                        { name: "Mwalimu Logistics", url: "https://mwalimulogistics.com/", logo: "mwalimu.jpg" },
-                        { name: "Thiermar Company", url: "https://www.thiermarcompany.com/accueil", logo: "thiermar.jpg" },
-                        { name: "Rawbank", url: "https://rawbank.com/", logo: "raw.png" },
-                        { name: "Malabar Group", url: "https://www.malabar-group.com/", logo: "malabar.jpg" }
-                    ]);
-                }
-                // Réalisations
-                const { data: rea } = await supabaseClient.from('realisations').select('id').limit(1);
-                if (!rea || rea.length === 0) {
-                    await supabaseClient.from('realisations').insert([
-                        { title: "Installation Caméras de Surveillance", description: "Installation professionnelle de vidéosurveillance", type: "surveillance", media_type: "photo", media_url: "Installation de Caméras de Surveillance.jpeg", tags: ["Surveillance", "Sécurité"] },
-                        { title: "Projet IoT - Malabar Group", description: "Installation système embarqué", type: "embarque", media_type: "video", media_url: "Projet IoT - Malabar Group video.mp4", tags: ["IoT", "Malabar"] },
-                        { title: "Maintenance Réseaux", description: "Configuration et maintenance réseau", type: "reseau", media_type: "photo", media_url: "Maintenance & Administration Réseaux (2).jpeg", tags: ["Réseau", "Maintenance"] },
-                        { title: "Installation Électrique", description: "Installation électrique bâtiment", type: "video", media_type: "video", media_url: "elec.mp4", tags: ["Électricité", "Bâtiment"] }
-                    ]);
-                }
-                // Équipes
-                const { data: tms } = await supabaseClient.from('team').select('id').limit(1);
-                if (!tms || tms.length === 0) {
-                    await supabaseClient.from('team').insert([
-                        { name: "Systèmes Embarqués", description: "Notre équipe spécialisée en IoT", tags: ["5 experts", "IoT"], image: "Systèmes Embarqués.jpeg.jpeg" },
-                        { name: "Équipe Technique", description: "Nos experts à votre service", tags: ["12 ingénieurs", "24/7 Support"], image: "Équipe technique.jpeg" }
-                    ]);
-                }
-                // Actualités
-                const { data: act } = await supabaseClient.from('actualites').select('id').limit(1);
-                if (!act || act.length === 0) {
-                    await supabaseClient.from('actualites').insert([
-                        { title: "Medisoft Services s'implante à Lubumbashi", excerpt: "Nous sommes fiers d'annoncer l'ouverture de notre nouveau bureau à Lubumbashi.", image: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=800", date: new Date().toISOString(), category: "Expansion", content: "Medisoft Services continue son expansion en RDC..." },
-                        { title: "Nouvelle solution de surveillance IA disponible", excerpt: "Découvrez notre nouvelle gamme de caméras intelligentes.", image: "https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&q=80&w=800", date: new Date(Date.now() - 7 * 86400000).toISOString(), category: "Innovation", content: "Nous sommes ravis d'annoncer le lancement de notre nouvelle gamme..." },
-                        { title: "Partenariat stratégique avec Microsoft Azure", excerpt: "Medisoft Services devient partenaire officiel Microsoft Azure.", image: "https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&q=80&w=800", date: new Date(Date.now() - 14 * 86400000).toISOString(), category: "Partenariat", content: "Nous avons le plaisir d'annoncer notre nouveau partenariat..." }
-                    ]);
-                }
-            } catch (error) { console.error("Erreur init tables Supabase:", error); }
-        }
-
-        // =====================================================================
-        // CHARGEMENTS SUPABASE
-        // =====================================================================
-        async function loadServices() {
-            try {
-                const { data, error } = await supabaseClient.from('services').select('*');
-                if (error) throw error;
-                servicesData = (data || []).map(s => ({ id: s.id, title: s.title, description: s.description, icon: s.icon, image: s.image }));
-                renderPublicContent();
-            } catch (error) { console.error("Erreur chargement services:", error); }
-        }
-
-        async function loadPartners() {
-            try {
-                const { data, error } = await supabaseClient.from('partners').select('*');
-                if (error) throw error;
-                partnersData = (data || []).map(p => ({ id: p.id, name: p.name, url: p.url, logo: p.logo }));
-                renderPublicContent();
-            } catch (error) { console.error("Erreur chargement partenaires:", error); }
-        }
-
-        async function loadTeams() {
-            try {
-                const { data, error } = await supabaseClient.from('team').select('*');
-                if (error) throw error;
-                teamsData = (data || []).map(t => ({ id: t.id, name: t.name, description: t.description, tags: t.tags || [], image: t.image }));
-                renderTeams();
-            } catch (error) { console.error("Erreur chargement équipes:", error); }
-        }
-
-        function renderTeams() {
-            const teamsGrid = document.getElementById('teamsGrid');
-            if (!teamsGrid) return;
-            if (teamsData.length === 0) return;
-            teamsGrid.innerHTML = teamsData.map(team => `
-                <div class="team-card" data-aos="fade-up">
-                    <div class="team-image"><img src="${team.image || 'https://via.placeholder.com/400x280'}" alt="${escapeHtml(team.name)}"></div>
-                    <div class="team-info">
-                        <h3>${escapeHtml(team.name)}</h3>
-                        <p>${escapeHtml(team.description || '')}</p>
-                        <div class="team-tags">${(team.tags || []).map(tag => `<span>${escapeHtml(tag)}</span>`).join('')}</div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        async function loadRealisations() {
-            try {
-                const { data, error } = await supabaseClient.from('realisations').select('*');
-                if (error) throw error;
-                realisationsData = (data || []).map(r => ({
-                    id: r.id, title: r.title, description: r.description,
-                    type: r.type, mediaType: r.media_type, mediaUrl: r.media_url, tags: r.tags || []
-                }));
-                displayRealisations(realisationsData);
-            } catch (error) { console.error("Erreur chargement réalisations:", error); }
-        }
-
-        async function loadMessages() {
-            try {
-                const { data, error } = await supabaseClient.from('partnership_messages').select('*').order('timestamp', { ascending: false });
-                if (error) throw error;
-                messagesData = (data || []).map(m => ({
-                    id: m.id, name: m.name, email: m.email, company: m.company,
-                    message: m.message, pdfUrl: m.pdf_url, pdfName: m.pdf_name, pdfPath: m.pdf_path,
-                    dateFormatted: m.date_formatted, timestamp: m.timestamp
-                }));
-            } catch (error) { console.error("Erreur chargement messages:", error); messagesData = []; }
-        }
-
-        async function loadServiceRequests() {
-            try {
-                const { data, error } = await supabaseClient.from('service_requests').select('*').order('timestamp', { ascending: false });
-                if (error) throw error;
-                serviceRequestsData = (data || []).map(s => ({
-                    id: s.id, serviceName: s.service_name, serviceId: s.service_id,
-                    fullName: s.full_name, email: s.email, phone: s.phone, company: s.company,
-                    preferredDate: s.preferred_date, message: s.message,
-                    pdfUrl: s.pdf_url, pdfName: s.pdf_name, pdfPath: s.pdf_path,
-                    status: s.status, dateFormatted: s.date_formatted, timestamp: s.timestamp
-                }));
-            } catch (error) { console.error("Erreur chargement demandes:", error); serviceRequestsData = []; }
-        }
-
-        // =====================================================================
-        // FONCTIONS D'ADMINISTRATION (PANEL)
-        // =====================================================================
-        // ... (Le reste de vos fonctions d'admin existantes pour gérer les services, partenaires, etc.)
-        // NOTE: Pour éviter de surcharger ce message, je n'ai pas réécrit TOUTES les fonctions admin existantes.
-        // Vous devez simplement vous assurer que dans votre fonction `openAdminPanel()` ou `renderAdminPanel()`,
-        // vous ajoutez l'appel à `renderAdminHeroList()`.
-
-        // Exemple d'ajout dans votre fonction renderAdminPanel existante :
-        /*
-        function renderAdminPanel() {
-            const container = document.getElementById('adminContainer');
-            // ... votre code existant ...
-            
-            // Ajoutez ceci à l'endroit où vous voulez afficher la gestion du carrousel :
-            const heroAdminHtml = `
-                <div class="admin-section">
-                    <h3><i class="fas fa-images"></i> Gestion du Carrousel d'Accueil</h3>
-                    <div style="background: #f8fafc; padding: 20px; border-radius: 15px; margin-bottom: 20px; border: 1px solid #e2e8f0;">
-                        <h4 style="margin-bottom: 15px; color: #004a99;">Ajouter une image au carrousel</h4>
-                        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                            <input type="file" id="heroImageInput" accept="image/*" style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 8px;">
-                            <button class="btn-add" onclick="uploadHeroImage()" id="btnUploadHeroImg"><i class="fas fa-upload"></i> Uploader et Ajouter</button>
-                        </div>
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px;" id="adminHeroCarouselList"></div>
-                </div>
-            `;
-            // container.innerHTML += heroAdminHtml; // Ou insérez-le dans le DOM
-            
-            // N'oubliez pas d'appeler renderAdminHeroList() après avoir injecté le HTML
-            renderAdminHeroList();
-        }
-        */
-
         // =====================================================================
         // INITIALISATION GÉNÉRALE
         // =====================================================================
         document.addEventListener('DOMContentLoaded', async () => {
-            // Initialiser Supabase
+            
+            // --- GESTION DU MENU MOBILE (CORRIGÉ) ---
+            const menuToggle = document.getElementById('menuToggle');
+            const navMenu = document.getElementById('navMenu');
+            
+            if (menuToggle && navMenu) {
+                menuToggle.addEventListener('click', () => {
+                    navMenu.classList.toggle('active');
+                    const icon = menuToggle.querySelector('i');
+                    if (navMenu.classList.contains('active')) {
+                        icon.classList.remove('fa-bars');
+                        icon.classList.add('fa-times');
+                    } else {
+                        icon.classList.remove('fa-times');
+                        icon.classList.add('fa-bars');
+                    }
+                });
+                
+                navMenu.querySelectorAll('a').forEach(link => {
+                    link.addEventListener('click', () => {
+                        navMenu.classList.remove('active');
+                        const icon = menuToggle.querySelector('i');
+                        icon.classList.remove('fa-times');
+                        icon.classList.add('fa-bars');
+                    });
+                });
+            }
+
+            // --- INITIALISATION SUPABASE ET DONNÉES ---
             const isInit = await initSupabase();
             
             if (isInit) {
-                // Charger les données publiques
-                await loadHeroCarousel(); // <--- NOUVEAU : Charger les images du carrousel
-                await loadServices();
-                await loadPartners();
-                await loadTeams();
-                await loadRealisations();
-                await loadMessages();
-                await loadServiceRequests();
-                await loadAutresServices();
-                
-                // Initialiser les tables si vides
-                await initializeSupabaseCollections();
+                await loadHeroCarousel(); 
             }
 
             // Initialiser AOS (Animations)
@@ -1849,6 +1650,93 @@
                 setTimeout(() => {
                     loader.classList.add('hidden');
                 }, 1000);
+            }
+        });
+
+        // =====================================================================
+        // FONCTIONS DU PANNEAU ADMIN (GLOBALES)
+        // =====================================================================
+        window.handleAdminClick = function() {
+            const isLoggedIn = localStorage.getItem(ADMIN_SESSION_KEY);
+            
+            if (isLoggedIn) {
+                window.openAdminPanel();
+            } else {
+                const password = prompt("Veuillez entrer le mot de passe Administrateur :");
+                
+                if (password === ADMIN_PASSWORD) { 
+                    localStorage.setItem(ADMIN_SESSION_KEY, 'true');
+                    window.openAdminPanel();
+                    showNotification("✅ Connexion réussie");
+                } else if (password !== null) {
+                    showNotification("❌ Mot de passe incorrect", true);
+                }
+            }
+        };
+
+        window.openAdminPanel = async function() {
+            const panel = document.getElementById('adminPanel');
+            const container = document.getElementById('adminContainer');
+            
+            if (!panel || !container) return;
+            
+            panel.classList.add('active');
+            
+            container.innerHTML = `
+                <div class="admin-header">
+                    <h2><i class="fas fa-user-shield"></i> Tableau de Bord Admin</h2>
+                    <button class="btn-logout" onclick="window.logoutAdmin()">Déconnexion</button>
+                </div>
+                <div style="padding: 50px; text-align: center;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 3rem; color: var(--accent);"></i>
+                    <p>Chargement des données...</p>
+                </div>
+            `;
+
+            await loadHeroCarousel(); 
+            window.renderAdminPanel(container);
+        };
+
+        window.renderAdminPanel = function(container) {
+            container.innerHTML = `
+                <div class="admin-header">
+                    <h2><i class="fas fa-user-shield"></i> Tableau de Bord Admin</h2>
+                    <button class="btn-logout" onclick="window.logoutAdmin()">Déconnexion</button>
+                </div>
+                
+                <div class="admin-section">
+                    <h3><i class="fas fa-images"></i> Gestion du Carrousel d'Accueil</h3>
+                    
+                    <div style="background: #f8fafc; padding: 20px; border-radius: 15px; margin-bottom: 30px; border: 1px solid #e2e8f0;">
+                        <h4 style="margin-bottom: 15px; color: #004a99;">Ajouter une nouvelle image</h4>
+                        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                            <input type="file" id="heroImageInput" accept="image/*" style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 8px; background: white;">
+                            <button class="btn-add" onclick="window.uploadHeroImage()" id="btnUploadHeroImg" style="margin: 0;">
+                                <i class="fas fa-upload"></i> Uploader et Ajouter
+                            </button>
+                        </div>
+                        <p style="font-size: 0.8rem; color: #64748b; margin-top: 10px;">Formats acceptés : JPG, PNG, JFIF, WEBP (Max 5MB).</p>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px;" id="adminHeroCarouselList">
+                        <!-- Injecté par la fonction renderAdminHeroList() -->
+                    </div>
+                </div>
+            `;
+
+            window.renderAdminHeroList();
+        };
+
+        window.logoutAdmin = function() {
+            localStorage.removeItem(ADMIN_SESSION_KEY);
+            document.getElementById('adminPanel').classList.remove('active');
+            showNotification("Vous êtes déconnecté.");
+        };
+
+        window.addEventListener('click', (e) => {
+            const panel = document.getElementById('adminPanel');
+            if (e.target === panel) {
+                panel.classList.remove('active');
             }
         });
     </script>
