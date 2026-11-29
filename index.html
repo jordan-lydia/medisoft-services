@@ -1,1744 +1,198 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Medisoft Services Sarl - Solutions Technologiques Innovantes</title>
-    <meta name="description" content="Medisoft Services - Solutions technologiques professionnelles : Conseil informatique, maintenance réseaux, caméras de surveillance, systèmes embarqués en RDC">
-    <meta name="keywords" content="informatique, réseaux, surveillance, systèmes embarqués, IoT, RDC, Kolwezi">
-    <meta name="author" content="Medisoft Services Sarl">
-    <meta name="robots" content="index, follow">
-
-    <link rel="icon" type="image/png" href="Logo%20de%20medisoft%20services.PNG">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <style>
-        :root {
-            --primary: #0a192f;
-            --primary-light: #1a2b3f;
-            --accent: #00bcd4;
-            --accent-dark: #00a0b4;
-            --whatsapp: #25d366;
-            --light-bg: #f8fafc;
-            --white: #ffffff;
-            --text-main: #333333;
-            --text-muted: #64748b;
-            --gradient: linear-gradient(135deg, var(--primary) 0%, #1a3a5f 100%);
-            --shadow-sm: 0 5px 20px rgba(0, 0, 0, 0.05);
-            --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.1);
-            --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.15);
-            --shadow-accent: 0 10px 30px rgba(0, 188, 212, 0.2);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
-        }
-
-        html {
-            scroll-behavior: smooth;
-            scroll-padding-top: 80px;
-        }
-
-        body {
-            background-color: var(--white);
-            color: var(--text-main);
-            line-height: 1.6;
-            overflow-x: hidden;
-        }
-
-        .section-title { text-align: center; margin-bottom: 60px; }
-        .section-title h2 { font-size: 2.8rem; color: #004a99; margin-bottom: 15px; position: relative; display: inline-block; }
-        .section-title h2::after { content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 80px; height: 4px; background: var(--accent); border-radius: 2px; }
-        .section-title p { color: var(--text-muted); max-width: 700px; margin: 20px auto 0; }
-
-        .loader-wrapper { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--primary); display: flex; justify-content: center; align-items: center; z-index: 9999; transition: opacity 0.5s ease-out; }
-        .loader-wrapper.hidden { opacity: 0; visibility: hidden; }
-        .loader { width: 80px; height: 80px; border: 5px solid rgba(0,188,212,0.3); border-radius: 50%; border-top-color: var(--accent); animation: spin 1s ease-in-out infinite; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 15px 8%; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); box-shadow: var(--shadow-sm); position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; transition: all 0.3s ease; }
-        .navbar.scrolled { padding: 10px 8%; background: rgba(255,255,255,0.98); }
-        .logo-img { height: 55px; width: auto; }
-        .logo-text { font-weight: 800; font-size: 1.2rem; color: #004a99; line-height: 1.2; }
-        .logo-text span { display: block; font-size: 0.8rem; color: var(--text-muted); }
-        .nav-links { display: flex; list-style: none; gap: 30px; align-items: center; }
-        .nav-links a { text-decoration: none; color: var(--text-main); font-weight: 500; transition: 0.3s; text-transform: uppercase; font-size: 0.9rem; }
-        .nav-links a:hover { color: var(--accent); }
-        .btn-nav { background: var(--gradient); color: white !important; padding: 10px 25px; border-radius: 50px; }
-        .cours-menu-btn { background: linear-gradient(135deg, #10b981, #059669); color: white !important; padding: 10px 25px; border-radius: 50px; transition: all 0.3s ease; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .cours-menu-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4); color: white !important; }
-        .cours-menu-btn i { font-size: 0.9rem; }
-        .menu-btn { display: none; font-size: 1.8rem; color: #004a99; cursor: pointer; }
-
-        /* --- STYLES DU CARROUSEL HERO --- */
-        .hero { min-height: 100vh; display: flex; justify-content: center; align-items: center; text-align: center; color: white; position: relative; overflow: hidden; background: var(--primary); }
-        .hero-carousel-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
-        .hero-carousel-bg .carousel-slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; background-attachment: fixed; opacity: 0; transition: opacity 1.5s ease-in-out; }
-        .hero-carousel-bg .carousel-slide.active { opacity: 1; }
-        .hero::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(10,25,47,0.85) 0%, rgba(10,25,47,0.75) 100%); z-index: 1; }
-        .hero-content { position: relative; z-index: 2; }
-        .hero h1 { font-size: 3.5rem; margin-bottom: 20px; }
-        .hero h1 span { color: var(--accent); }
-        .hero p { font-size: 1.2rem; max-width: 700px; margin: 0 auto 30px; }
-        .hero-buttons { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
-        .btn-primary { padding: 15px 35px; background: var(--accent); color: white; text-decoration: none; border-radius: 50px; font-weight: 600; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 10px; border: none; cursor: pointer; }
-        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,188,212,0.5); }
-        .btn-partner { padding: 15px 35px; background: #10b981; color: white; text-decoration: none; border-radius: 50px; font-weight: 600; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 10px; border: 2px solid transparent; }
-        .btn-partner:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(16,185,129,0.4); background: #059669; }
-
-        .stats-section { background: var(--gradient); color: white; padding: 80px 8%; }
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; text-align: center; }
-        .stat-number { font-size: 3.5rem; font-weight: 800; color: var(--accent); }
-        .stat-label { font-size: 1.1rem; opacity: 0.9; }
-
-        .services-section { padding: 100px 8%; background: var(--white); }
-        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; }
-        .service-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow-sm); transition: all 0.3s ease; display: flex; flex-direction: column; }
-        .service-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-lg); }
-        .card-image { position: relative; height: 200px; overflow: hidden; }
-        .card-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
-        .service-card:hover .card-image img { transform: scale(1.05); }
-        .icon-badge { position: absolute; top: 15px; left: 15px; background: var(--accent); color: white; width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; box-shadow: 0 4px 15px rgba(0, 188, 212, 0.4); }
-        .card-body { padding: 20px 25px; flex: 1; }
-        .card-body h3 { color: #004a99; font-size: 1.1rem; margin-bottom: 10px; }
-        .card-body p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
-        .btn-service { margin: 0 25px 25px; padding: 12px; background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: white; border: none; border-radius: 50px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 8px; }
-        .btn-service:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0, 188, 212, 0.4); }
-        .service-request-badge { position: absolute; bottom: 15px; right: 15px; background: var(--accent); color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; opacity: 0; transition: 0.3s; }
-        .service-card:hover .service-request-badge { opacity: 1; }
-
-        .realisations-section { padding: 100px 8%; background: var(--light-bg); }
-        .realisations-filter { display: flex; justify-content: center; gap: 15px; margin-bottom: 40px; flex-wrap: wrap; }
-        .filter-btn { padding: 10px 25px; border: 2px solid var(--accent); background: transparent; color: var(--accent); border-radius: 50px; font-weight: 600; cursor: pointer; transition: 0.3s; }
-        .filter-btn:hover, .filter-btn.active { background: var(--accent); color: white; }
-        .realisations-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; }
-        .realisation-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow-sm); transition: 0.3s; cursor: pointer; }
-        .realisation-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-accent); }
-        .realisation-media { height: 250px; overflow: hidden; }
-        .realisation-media img, .realisation-media video { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s; } 
-        .realisation-card:hover .realisation-media img,
-        .realisation-card:hover .realisation-media video { transform: scale(1.1); }
-        .realisation-info { padding: 20px; }
-        .realisation-info h3 { color: #004a99; margin-bottom: 10px; }
-        .realisation-info p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px; }
-        .realisation-tags { display: flex; gap: 10px; flex-wrap: wrap; }
-        .tag { padding: 5px 12px; background: var(--light-bg); color: var(--accent); border-radius: 50px; font-size: 0.8rem; font-weight: 600; }
-
-        .partners-section { background: var(--white); padding: 100px 8%; }
-        .direction-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; margin-bottom: 60px; }
-        .direction-card { background: var(--light-bg); border-radius: 20px; padding: 25px; text-align: center; box-shadow: var(--shadow-sm); transition: 0.3s; }
-        .direction-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-accent); }
-        .direction-photo { width: 150px; height: 150px; border-radius: 50%; overflow: hidden; border: 4px solid var(--accent); margin: 0 auto 20px; }
-        .direction-photo img { width: 100%; height: 100%; object-fit: cover; }
-        .direction-card h3 { color: #004a99; font-size: 1.3rem; margin-bottom: 5px; }
-        .direction-title { color: var(--accent); font-weight: 600; margin-bottom: 5px; }
-        .direction-degree { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px; }
-        .direction-exp { display: inline-block; background: rgba(0,188,212,0.1); padding: 5px 15px; border-radius: 50px; font-size: 0.8rem; color: var(--accent); margin-bottom: 15px; }
-        .direction-quote { margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(0,188,212,0.2); font-size: 0.9rem; color: var(--text-muted); font-style: italic; }
-        .partners-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin-top: 40px; }
-        .partner-card { background: var(--light-bg); border-radius: 15px; padding: 25px; text-align: center; text-decoration: none; color: inherit; display: block; transition: 0.3s; }
-        .partner-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-accent); }
-        .partner-logo { width: 100px; height: 100px; margin: 0 auto 20px; border-radius: 50%; overflow: hidden; border: 3px solid var(--accent); background: white; display: flex; align-items: center; justify-content: center; }
-        .partner-logo img { width: 80%; height: 80%; object-fit: contain; }
-        .partner-card h3 { color: #004a99; margin-bottom: 10px; font-size: 1.2rem; }
-        .partner-link { color: var(--accent); font-weight: 600; font-size: 0.9rem; }
-
-        .teams-section { padding: 100px 8%; background: var(--light-bg); }
-        .teams-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 40px; max-width: 1200px; margin: 0 auto; }
-        .team-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow-md); transition: all 0.4s; }
-        .team-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-lg); }
-        .team-image { height: 280px; overflow: hidden; }
-        .team-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
-        .team-card:hover .team-image img { transform: scale(1.1); }
-        .team-info { padding: 25px; }
-        .team-info h3 { color: #004a99; margin-bottom: 10px; font-size: 1.4rem; }
-        .team-info p { color: var(--text-muted); margin-bottom: 15px; }
-        .team-tags { display: flex; gap: 10px; flex-wrap: wrap; }
-        .team-tags span { background: var(--light-bg); color: var(--accent); padding: 5px 15px; border-radius: 50px; font-size: 0.8rem; font-weight: 600; }
-
-        .service-request-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); z-index: 10050; justify-content: center; align-items: center; }
-        .service-request-modal.active { display: flex; }
-        .service-request-content { background: white; border-radius: 30px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; position: relative; animation: modalSlideIn 0.3s ease; }
-        @keyframes modalSlideIn { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-        .service-request-header { background: linear-gradient(135deg, #0a192f, #1a3a5f); color: white; padding: 30px; border-radius: 30px 30px 0 0; text-align: center; }
-        .service-request-header h3 { font-size: 1.6rem; margin-bottom: 10px; }
-        .service-request-body { padding: 30px; }
-        .service-request-body input, .service-request-body textarea, .service-request-body select { width: 100%; padding: 14px 16px; margin-bottom: 20px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 0.95rem; transition: all 0.3s; background: #f8fafc; }
-        .service-request-body input:focus, .service-request-body textarea:focus, .service-request-body select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(0,188,212,0.15); background: white; }
-        .service-request-body label { font-weight: 600; color: #004a99; display: block; margin-bottom: 8px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
-        .service-request-body textarea { resize: vertical; min-height: 100px; }
-        .request-upload-box { margin-bottom: 20px; }
-        .request-upload-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: fit-content; padding: 12px 18px; border: none; border-radius: 50px; background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff; font-weight: 700; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; box-shadow: 0 10px 20px rgba(139, 92, 246, 0.22); }
-        .request-upload-trigger:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(139, 92, 246, 0.3); }
-        .request-upload-name { margin-top: 10px; color: var(--text-muted); font-size: 0.82rem; font-style: italic; word-break: break-word; }
-        .service-request-buttons { display: flex; gap: 15px; margin-top: 20px; }
-        .btn-submit-request { flex: 1; padding: 14px; background: linear-gradient(135deg, #00bcd4, #0097a7); color: white; border: none; border-radius: 50px; font-weight: 700; cursor: pointer; transition: 0.3s; font-size: 1rem; }
-        .btn-submit-request:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,188,212,0.4); }
-        .btn-submit-request:disabled { opacity: 0.6; cursor: not-allowed; }
-        .btn-cancel-request { flex: 1; padding: 14px; background: #e2e8f0; color: #475569; border: none; border-radius: 50px; font-weight: 700; cursor: pointer; transition: 0.3s; }
-        .btn-cancel-request:hover { background: #cbd5e1; }
-        .close-request-modal { position: absolute; top: 20px; right: 25px; font-size: 28px; cursor: pointer; color: white; transition: 0.3s; z-index: 10; }
-        .close-request-modal:hover { transform: rotate(90deg); color: var(--accent); }
-
-        .video-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 10000; justify-content: center; align-items: center; }
-        .video-modal.active { display: flex; }
-        .video-modal-content { position: relative; width: 90%; max-width: 1200px; background: #000; border-radius: 20px; overflow: hidden; }
-        .video-modal-content video { width: 100%; height: auto; max-height: 80vh; }
-        .close-modal { position: absolute; top: 20px; right: 20px; background: rgba(0,0,0,0.7); color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; font-size: 24px; transition: 0.3s; z-index: 10001; }
-        .close-modal:hover { background: var(--accent); transform: rotate(90deg); }
-
-        .footer { background: var(--primary); color: #94a3b8; padding: 80px 8% 30px; }
-        .footer-grid { display: grid; grid-template-columns: 2fr repeat(2, 1fr) 1.5fr; gap: 50px; }
-        .footer h4 { color: white; margin-bottom: 25px; font-size: 1.1rem; }
-        .footer-links { list-style: none; }
-        .footer-links li { margin-bottom: 12px; }
-        .footer-links a { color: inherit; text-decoration: none; transition: 0.3s; }
-        .footer-links a:hover { color: var(--accent); padding-left: 5px; }
-        .contact-info p { display: flex; gap: 15px; margin-bottom: 15px; align-items: flex-start; }
-        .contact-info i { color: var(--accent); margin-top: 3px; }
-        .social-links { display: flex; gap: 15px; margin-top: 25px; }
-        .social-links a { color: white; background: rgba(255,255,255,0.1); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: 0.3s; }
-        .social-links a:hover { background: var(--accent); transform: translateY(-3px); }
-
-        .admin-panel { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10,25,47,0.96); backdrop-filter: blur(12px); z-index: 10000; display: none; justify-content: center; align-items: center; overflow-y: auto; padding: 20px; }
-        .admin-panel.active { display: flex; }
-        .admin-container { background: rgba(255,255,255,0.98); border-radius: 40px; max-width: 1400px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 0; box-shadow: 0 30px 60px rgba(0,0,0,0.3); }
-
-        .login-header { background: linear-gradient(135deg, #0a192f 0%, #1a3a5f 100%); padding: 40px 30px 30px; text-align: center; color: white; border-radius: 40px 40px 0 0; }
-        .login-icon { width: 80px; height: 80px; background: rgba(0,188,212,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; border: 2px solid rgba(0,188,212,0.5); }
-        .login-icon i { font-size: 40px; color: #00bcd4; }
-        .login-header h2 { font-size: 1.8rem; margin-bottom: 8px; }
-        .login-header p { opacity: 0.8; }
-        .login-body { padding: 35px 30px 40px; max-width: 450px; margin: 0 auto; }
-        .input-group { margin-bottom: 25px; position: relative; }
-        .input-group i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 1.1rem; }
-        .input-group input { width: 100%; padding: 15px 15px 15px 48px; border: 2px solid #e2e8f0; border-radius: 60px; font-size: 1rem; transition: all 0.3s; background: #f8fafc; }
-        .input-group input:focus { outline: none; border-color: #00bcd4; box-shadow: 0 0 0 4px rgba(0,188,212,0.15); background: white; }
-        .login-btn { width: 100%; padding: 15px; background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%); color: white; border: none; border-radius: 60px; font-size: 1.1rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px; transition: 0.3s; }
-        .login-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0,188,212,0.4); }
-        .error-message { background: #fee2e2; color: #dc2626; padding: 12px 16px; border-radius: 12px; font-size: 0.85rem; margin-bottom: 20px; display: none; align-items: center; gap: 10px; }
-        .error-message.show { display: flex; }
-
-        .admin-header { display: flex; justify-content: space-between; align-items: center; padding: 25px 30px; background: var(--primary); color: white; border-radius: 40px 40px 0 0; flex-wrap: wrap; gap: 15px; }
-        .admin-header h2 { color: white; font-size: 1.5rem; }
-        .btn-logout { background: #dc2626; color: white; padding: 10px 25px; border: none; border-radius: 50px; cursor: pointer; font-weight: 600; transition: 0.3s; }
-        .btn-logout:hover { background: #b91c1c; transform: translateY(-2px); }
-        .admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; padding: 30px; }
-        .stat-card { background: var(--light-bg); padding: 25px; border-radius: 20px; text-align: center; border: 1px solid rgba(0,188,212,0.2); transition: 0.3s; cursor: pointer; }
-        .stat-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-sm); }
-        .stat-card i { font-size: 2.5rem; color: var(--accent); margin-bottom: 15px; }
-        .stat-card .number { font-size: 2.5rem; font-weight: 800; color: #004a99; }
-        .admin-section { padding: 0 30px 30px; }
-        .admin-section h3 { color: #004a99; margin-bottom: 20px; font-size: 1.5rem; border-left: 4px solid var(--accent); padding-left: 15px; }
-        .btn-add { background: #10b981; color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; margin-bottom: 20px; font-weight: 600; transition: 0.3s; margin-right: 10px; }
-        .btn-add:hover { background: #059669; transform: translateY(-2px); }
-        .btn-edit { background: var(--accent); color: white; padding: 5px 12px; border: none; border-radius: 5px; cursor: pointer; margin: 0 3px; transition: 0.3s; }
-        .btn-edit:hover { background: var(--accent-dark); }
-        .btn-delete { background: #dc2626; color: white; padding: 5px 12px; border: none; border-radius: 5px; cursor: pointer; margin: 0 3px; transition: 0.3s; }
-        .btn-delete:hover { background: #b91c1c; }
-        .btn-reply { background: #3b82f6; color: white; padding: 5px 12px; border: none; border-radius: 5px; cursor: pointer; transition: 0.3s; }
-        .btn-reply:hover { background: #2563eb; }
-        .btn-pdf { background: #dc2626; color: white; padding: 5px 12px; border: none; border-radius: 5px; cursor: pointer; transition: 0.3s; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
-        .btn-pdf:hover { background: #b91c1c; }
-        .btn-upload { background: #8b5cf6; color: white; padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s; margin-left: 10px; }
-        .btn-upload:hover { background: #7c3aed; transform: translateY(-2px); }
-        .upload-progress { margin: 10px 0; height: 4px; background: #e2e8f0; border-radius: 2px; overflow: hidden; display: none; }
-        .upload-progress-bar { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s; }
-        table { width: 100%; border-collapse: collapse; background: var(--light-bg); border-radius: 15px; overflow: hidden; }
-        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #ddd; }
-        th { background: var(--primary); color: white; font-weight: 600; }
-        tr:hover { background: rgba(0,188,212,0.05); }
-        .status-pending { background: #fef3c7; color: #d97706; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; display: inline-block; }
-        .status-contact { background: #dbeafe; color: #2563eb; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; display: inline-block; }
-        .service-tag { background: #e0e7ff; color: #4338ca; padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; display: inline-block; }
-
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10001; justify-content: center; align-items: center; }
-        .modal-overlay.active { display: flex; }
-        .modal-content { background: white; border-radius: 20px; padding: 30px; width: 90%; max-width: 600px; max-height: 85vh; overflow-y: auto; }
-        .modal-content h3 { color: #004a99; margin-bottom: 20px; border-left: 4px solid var(--accent); padding-left: 15px; }
-        .modal-content input, .modal-content textarea, .modal-content select { width: 100%; padding: 12px; margin-bottom: 15px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 0.9rem; transition: 0.3s; }
-        .modal-content input:focus, .modal-content textarea:focus, .modal-content select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,188,212,0.1); }
-        .modal-buttons { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
-
-        .whatsapp-float { position: fixed; width: 65px; height: 65px; bottom: 30px; right: 30px; background: var(--whatsapp); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 35px; z-index: 2000; text-decoration: none; animation: pulse 2s infinite; box-shadow: 0 8px 25px rgba(37,211,102,0.4); }
-        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
-        .whatsapp-float:hover { background: #20ba5a; transform: scale(1.1); }
-        .back-to-top { position: fixed; bottom: 30px; left: 30px; width: 50px; height: 50px; background: var(--accent); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; opacity: 0; visibility: hidden; transition: 0.3s; z-index: 2000; box-shadow: var(--shadow-accent); }
-        .back-to-top.show { opacity: 1; visibility: visible; }
-        .admin-badge { position: fixed; bottom: 100px; right: 30px; background: linear-gradient(135deg, #0a192f, #1a3a5f); color: white; width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 1998; box-shadow: 0 8px 20px rgba(0,0,0,0.2); transition: 0.3s; border: 2px solid rgba(0,188,212,0.5); }
-        .admin-badge:hover { transform: scale(1.1); }
-        .admin-badge.logged-in { background: linear-gradient(135deg, #10b981, #059669); border-color: #34d399; }
-        .notification { position: fixed; top: 20px; right: 20px; background: white; padding: 15px 25px; border-radius: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.2); transform: translateX(400px); transition: 0.3s; z-index: 3000; border-left: 4px solid var(--accent); font-weight: 500; }
-
-        @media (max-width: 992px) {
-            .menu-btn { display: block; }
-            .nav-links { position: fixed; top: 0; left: -100%; width: 80%; height: 100vh; background: white; flex-direction: column; padding: 100px 40px; transition: 0.4s; box-shadow: var(--shadow-lg); align-items: flex-start; gap: 20px; }
-            .nav-links.active { left: 0; }
-            .hero h1 { font-size: 2rem; }
-            .hero-buttons { flex-direction: column; align-items: center; }
-            .footer-grid { grid-template-columns: 1fr; gap: 30px; }
-            .admin-stats { grid-template-columns: 1fr; }
-            table { font-size: 0.8rem; }
-            th, td { padding: 8px 10px; }
-        }
-
-        .actualites-section { padding: 100px 8%; background: var(--white); }
-        .actualites-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 40px; margin-top: 40px; }
-        .actualite-card { background: var(--white); border-radius: 24px; overflow: hidden; box-shadow: var(--shadow-md); transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; position: relative; }
-        .actualite-card:hover { transform: translateY(-12px); box-shadow: var(--shadow-lg); }
-        .actualite-image { position: relative; height: 220px; overflow: hidden; background: var(--light-bg); }
-        .actualite-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
-        .actualite-card:hover .actualite-image img { transform: scale(1.08); }
-        .actualite-category { position: absolute; top: 16px; left: 16px; background: var(--accent); color: white; padding: 5px 14px; border-radius: 30px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px; backdrop-filter: blur(4px); background: rgba(0, 188, 212, 0.9); z-index: 2; }
-        .actualite-date { position: absolute; bottom: 16px; right: 16px; background: rgba(10, 25, 47, 0.85); backdrop-filter: blur(8px); color: white; padding: 6px 14px; border-radius: 30px; font-size: 0.75rem; font-weight: 500; display: flex; align-items: center; gap: 6px; z-index: 2; }
-        .actualite-date i { font-size: 0.7rem; color: var(--accent); }
-        .actualite-content { padding: 24px; }
-        .actualite-title { font-size: 1.25rem; font-weight: 700; color: #004a99; margin-bottom: 12px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .actualite-excerpt { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 20px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .btn-readmore { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); font-weight: 600; font-size: 0.85rem; text-decoration: none; transition: all 0.3s ease; background: transparent; border: none; cursor: pointer; padding: 0; }
-        .btn-readmore i { transition: transform 0.3s ease; font-size: 0.75rem; }
-        .btn-readmore:hover { color: var(--accent-dark); gap: 12px; }
-        .btn-readmore:hover i { transform: translateX(4px); }
-        .actualite-card { opacity: 0; animation: fadeInUp 0.6s ease forwards; }
-        .actualite-card:nth-child(1) { animation-delay: 0.1s; }
-        .actualite-card:nth-child(2) { animation-delay: 0.2s; }
-        .actualite-card:nth-child(3) { animation-delay: 0.3s; }
-        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
-        .section-header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; margin-bottom: 50px; }
-        .section-header .section-title { text-align: left; margin-bottom: 0; }
-        .section-header .section-title h2::after { left: 0; transform: none; }
-        .view-all-link { color: var(--accent); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; transition: 0.3s; padding: 8px 0; }
-        .view-all-link:hover { gap: 12px; color: var(--accent-dark); }
-        @media (max-width: 768px) {
-            .actualites-grid { grid-template-columns: 1fr; gap: 30px; }
-            .section-header { flex-direction: column; align-items: flex-start; gap: 15px; }
-            .section-header .section-title { width: 100%; }
-        }
-
-        .about-section { padding: 60px 5%; background: var(--white); }
-        .about-card { transition: all 0.3s ease; }
-        .about-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
-        @media (max-width: 768px) {
-            .about-section { padding: 40px 5% !important; }
-            .about-card { padding: 20px 15px !important; }
-            .about-card div:first-child { width: 55px !important; height: 55px !important; }
-            .about-card div:first-child i { font-size: 1.5rem !important; }
-            .about-section .badge-container { justify-content: center; }
-            .services-grid { grid-template-columns: 1fr 1fr; }
-        }
-        @media (max-width: 480px) {
-            .about-section { padding: 30px 4% !important; }
-            .about-card { padding: 20px 12px !important; }
-            .btn-primary, .btn-partner { width: 100%; text-align: center; justify-content: center; }
-            .services-grid { grid-template-columns: 1fr; }
-        }
-        /* Style du Modal */
-.modal {
-  display: none;
-  position: fixed;
-  z-index: 1000;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(4px);
-}
-
-.modal-content {
-  background-color: var(--white, #fff);
-  margin: 5% auto;
-  padding: 30px;
-  border-radius: 12px;
-  width: 90%;
-  max-width: 500px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-  position: relative;
-}
-
-.close-btn {
-  position: absolute;
-  right: 20px;
-  top: 15px;
-  font-size: 28px;
-  font-weight: bold;
-  cursor: pointer;
-  color: #888;
-}
-
-.close-btn:hover {
-  color: #000;
-}
-
-.form-group {
-  margin-bottom: 15px;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 5px;
-  font-weight: 500;
-}
-
-.form-group input,
-.form-group textarea {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  font-size: 14px;
-}
-
-.btn-submit {
-  width: 100%;
-  padding: 12px;
-  background-color: var(--accent, #00bcd4);
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.3s;
-}
-
-.btn-submit:hover {
-  background-color: var(--accent-dark, #00a0b4);
-}
-
-.btn-submit:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-    </style>
-</head>
-<body>
-    <div class="loader-wrapper" id="loader"><div class="loader"></div></div>
-
-    <!-- BOUTON ADMIN AVEC ONCLICK DIRECT -->
-    <div class="admin-badge" id="adminBadge" onclick="handleAdminClick()"><i class="fas fa-user-shield"></i></div>
-
-    <div class="admin-panel" id="adminPanel">
-        <div class="admin-container" id="adminContainer"></div>
-    </div>
-
-    <div class="notification" id="notification"><span id="notificationMessage"></span></div>
-
-    <div class="service-request-modal" id="serviceRequestModal">
-        <div class="service-request-content">
-            <span class="close-request-modal" onclick="closeServiceRequestModal()">&times;</span>
-            <div class="service-request-header">
-                <i class="fas fa-concierge-bell" style="font-size: 2.5rem; margin-bottom: 10px;"></i>
-                <h3 id="modalServiceTitle">Demande de service</h3>
-                <p>Remplissez ce formulaire et nous vous contacterons sous 24h</p>
-            </div>
-            <div class="service-request-body">
-                <input type="hidden" id="selectedServiceName">
-                <label><i class="fas fa-user"></i> Nom complet *</label>
-                <input type="text" id="requestFullName" placeholder="Votre nom et prénom" required>
-                <label><i class="fas fa-envelope"></i> Email *</label>
-                <input type="email" id="requestEmail" placeholder="votre@email.com" required>
-                <label><i class="fas fa-phone"></i> Téléphone *</label>
-                <input type="tel" id="requestPhone" placeholder="+243 XXX XXX XXX" required>
-                <label><i class="fas fa-building"></i> Entreprise (optionnel)</label>
-                <input type="text" id="requestCompany" placeholder="Nom de votre entreprise">
-                <label><i class="fas fa-calendar-alt"></i> Date souhaitée</label>
-                <input type="date" id="requestDate">
-                <label><i class="fas fa-comment-dots"></i> Message / Détails supplémentaires</label>
-                <textarea id="requestMessage" placeholder="Décrivez brièvement vos besoins spécifiques..."></textarea>
-                <div class="request-upload-box">
-                    <label><i class="fas fa-file-pdf"></i> Pièce jointe PDF (optionnelle)</label>
-                    <input type="file" id="requestPdfInput" accept="application/pdf" hidden>
-                    <button type="button" class="request-upload-trigger" onclick="document.getElementById('requestPdfInput').click()">
-                        <i class="fas fa-upload"></i> Choisir un PDF
-                    </button>
-                    <div class="request-upload-name" id="requestPdfName">Aucun fichier sélectionné</div>
-                </div>
-                <div class="service-request-buttons">
-                    <button class="btn-submit-request" id="submitRequestBtn" onclick="submitServiceRequest()"><i class="fas fa-paper-plane"></i> Envoyer la demande</button>
-                    <button class="btn-cancel-request" onclick="closeServiceRequestModal()">Annuler</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="video-modal" id="videoModal">
-        <div class="video-modal-content">
-            <button class="close-modal" onclick="closeVideoModal()">✕</button>
-            <video id="modalVideo" controls></video>
-        </div>
-    </div>
-
-    <a href="https://wa.me/243837719329" class="whatsapp-float" target="_blank"><i class="fab fa-whatsapp"></i></a>
-    <a href="#" class="back-to-top" id="backToTop"><i class="fas fa-arrow-up"></i></a>
-
-    <nav class="navbar" id="navbar">
-        <a href="#" class="logo-container" style="display:flex; align-items:center; gap:12px; text-decoration:none;">
-            <img src="logo.jpeg" alt="Logo Medisoft" class="logo-img" id="logoImage">
-            <div class="logo-text">MEDISOFT<span>SERVICES Sarl</span></div>
-        </a>
-        <div class="menu-btn" id="menuToggle"><i class="fas fa-bars"></i></div>
-        <ul class="nav-links" id="navMenu">
-            <li><a href="#home">Accueil</a></li>
-            <li><a href="#about">À propos</a></li>
-            <li><a href="#services">Services</a></li>
-            <li><a href="#realisations">Réalisations</a></li>
-            <li><a href="#partenaires">Partenaires</a></li>
-            <li><a href="#equipes">Équipes</a></li>
-            <li><a href="cours.html" class="cours-menu-btn"><i class="fas fa-graduation-cap"></i> Découvrez les cours</a></li>
-            <li><a href="formulaire-partenariat.html" class="btn-nav">Partenariat</a></li>
-            <li><a href="#contact" class="btn-nav">Contact</a></li>
-        </ul>
-    </nav>
-
-    <!-- SECTION HERO MISE À JOUR POUR LE CARROUSEL -->
-    <section class="hero" id="home">
-        <!-- Conteneur du carrousel d'arrière-plan -->
-        <div class="hero-carousel-bg" id="heroCarouselBg">
-            <!-- Les images seront injectées ici par JS -->
-        </div>
-        
-        <div class="hero-content">
-            <h1>MEDISOFT <span>SERVICES Sarl</span></h1>
-            <p>Solutions technologiques professionnelles pour accompagner votre croissance et sécuriser vos infrastructures.</p>
-            <div class="hero-buttons">
-                <a href="#services" class="btn-primary">Découvrir nos services</a>
-                <a href="formulaire-partenariat.html" class="btn-partner"><i class="fas fa-handshake"></i> Devenir partenaire</a>
-            </div>
-        </div>
-    </section>
-
-    <section id="about" class="about-section">
-        <div class="section-title" data-aos="fade-up">
-            <h2 style="font-size: clamp(1.8rem, 5vw, 2.8rem);">À propos de Medisoft Services</h2>
-            <p style="font-size: clamp(0.9rem, 3vw, 1.1rem);">Votre partenaire technologique de confiance en RDC</p>
-        </div>
-        <div style="max-width: 1200px; margin: 0 auto;">
-            <div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: center; margin-bottom: 60px;">
-                <div style="flex: 1; min-width: 280px;">
-                    <h3 style="color: #004a99; font-size: clamp(1.4rem, 4vw, 1.8rem); margin-bottom: 20px; position: relative; display: inline-block;">
-                        Qui sommes-nous ?
-                        <span style="position: absolute; bottom: -8px; left: 0; width: 60px; height: 3px; background: var(--accent); border-radius: 2px;"></span>
-                    </h3>
-                    <p style="color: var(--text-main); line-height: 1.7; margin-bottom: 20px; font-size: clamp(0.9rem, 3vw, 1rem);">
-                        <strong>Medisoft Services Sarl</strong> nous sommes une équipe passionnée par les technologies de l'information,
-                        engagée à accompagner les particuliers et les entreprises dans leur transformation digitale.
-                    </p>
-                    <p style="color: var(--text-muted); line-height: 1.7; margin-bottom: 25px; font-size: clamp(0.85rem, 3vw, 0.95rem);">
-                        Notre mission est simple : offrir des solutions informatiques fiables, innovantes et accessibles, adaptées aux besoins réels de nos clients.
-                        Que ce soit pour le support technique, la maintenance informatique, la formation ou la mise en place de systèmes numériques,
-                        nous mettons notre expertise au service de votre performance.
-                    </p>
-                    <p style="color: var(--text-muted); line-height: 1.7; margin-bottom: 25px; font-size: clamp(0.85rem, 3vw, 0.95rem);">
-                        Grâce à notre expérience sur le terrain et à une veille technologique constante, nous garantissons des services de qualité,
-                        orientés vers l'efficacité et la satisfaction client.
-                    </p>
-                    <div style="display: flex; flex-wrap: wrap; gap: 12px;">
-                        <div style="background: var(--light-bg); padding: 10px 16px; border-radius: 12px; font-size: clamp(0.8rem, 2.5vw, 0.9rem);">
-                            <i class="fas fa-check-circle" style="color: var(--accent); margin-right: 8px;"></i>
-                            <strong>5+ ans</strong> d'expérience
-                        </div>
-                        <div style="background: var(--light-bg); padding: 10px 16px; border-radius: 12px; font-size: clamp(0.8rem, 2.5vw, 0.9rem);">
-                            <i class="fas fa-check-circle" style="color: var(--accent); margin-right: 8px;"></i>
-                            <strong>35+ projets</strong> réalisés
-                        </div>
-                        <div style="background: var(--light-bg); padding: 10px 16px; border-radius: 12px; font-size: clamp(0.8rem, 2.5vw, 0.9rem);">
-                            <i class="fas fa-check-circle" style="color: var(--accent); margin-right: 8px;"></i>
-                            <strong>24/7</strong> support technique
-                        </div>
-                    </div>
-                </div>
-                <div style="flex: 1; min-width: 260px; position: relative;">
-                    <img src="IMAGEEKIP.jpeg" alt="Équipe Medisoft" style="width: 100%; border-radius: 20px; box-shadow: var(--shadow-md);">
-                </div>
-            </div>
-
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; margin-bottom: 60px;">
-                <div class="about-card" data-aos="fade-up" style="background: var(--light-bg); padding: 30px 20px; border-radius: 20px; text-align: center;">
-                    <div style="width: 70px; height: 70px; background: rgba(0,188,212,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
-                        <i class="fas fa-bullseye" style="font-size: 2rem; color: var(--accent);"></i>
-                    </div>
-                    <h3 style="color: #004a99; margin-bottom: 12px; font-size: clamp(1.2rem, 3.5vw, 1.4rem);">Notre Mission</h3>
-                    <p style="color: var(--text-muted); line-height: 1.6; font-size: clamp(0.85rem, 2.8vw, 0.95rem);">Offrir des solutions technologiques innovantes et accessibles pour accélérer la transformation digitale des entreprises congolaises.</p>
-                </div>
-                <div class="about-card" data-aos="fade-up" data-aos-delay="100" style="background: var(--light-bg); padding: 30px 20px; border-radius: 20px; text-align: center;">
-                    <div style="width: 70px; height: 70px; background: rgba(0,188,212,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
-                        <i class="fas fa-eye" style="font-size: 2rem; color: var(--accent);"></i>
-                    </div>
-                    <h3 style="color: #004a99; margin-bottom: 12px; font-size: clamp(1.2rem, 3.5vw, 1.4rem);">Notre Vision</h3>
-                    <p style="color: var(--text-muted); line-height: 1.6; font-size: clamp(0.85rem, 2.8vw, 0.95rem);">Devenir le leader technologique de référence en RDC, reconnu pour notre excellence et notre impact positif.</p>
-                </div>
-                <div class="about-card" data-aos="fade-up" data-aos-delay="200" style="background: var(--light-bg); padding: 30px 20px; border-radius: 20px; text-align: center;">
-                    <div style="width: 70px; height: 70px; background: rgba(0,188,212,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
-                        <i class="fas fa-gem" style="font-size: 2rem; color: var(--accent);"></i>
-                    </div>
-                    <h3 style="color: #004a99; margin-bottom: 12px; font-size: clamp(1.2rem, 3.5vw, 1.4rem);">Nos Valeurs</h3>
-                    <p style="color: var(--text-muted); line-height: 1.6; font-size: clamp(0.85rem, 2.8vw, 0.95rem);">Innovation, intégrité, excellence, engagement client et développement durable.</p>
-                </div>
-            </div>
-
-            <div data-aos="fade-up" style="background: linear-gradient(135deg, #0a192f, #1a3a5f); border-radius: 24px; padding: 40px 25px; color: white;">
-                <h3 style="font-size: clamp(1.4rem, 4vw, 1.8rem); margin-bottom: 30px; text-align: center;">Nos Objectifs Stratégiques</h3>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 25px;">
-                    <div style="display: flex; gap: 15px; align-items: flex-start; flex-wrap: wrap;">
-                        <i class="fas fa-chart-line" style="font-size: 1.8rem; color: var(--accent); min-width: 40px;"></i>
-                        <div style="flex: 1;">
-                            <h4 style="margin-bottom: 5px; font-size: clamp(1rem, 3vw, 1.1rem);">Croissance Durable</h4>
-                            <p style="font-size: clamp(0.8rem, 2.5vw, 0.9rem); opacity: 0.9;">Étendre notre présence sur tout le territoire congolais</p>
-                        </div>
-                    </div>
-                    <div style="display: flex; gap: 15px; align-items: flex-start; flex-wrap: wrap;">
-                        <i class="fas fa-graduation-cap" style="font-size: 1.8rem; color: var(--accent); min-width: 40px;"></i>
-                        <div style="flex: 1;">
-                            <h4 style="margin-bottom: 5px; font-size: clamp(1rem, 3vw, 1.1rem);">Formation Continue</h4>
-                            <p style="font-size: clamp(0.8rem, 2.5vw, 0.9rem); opacity: 0.9;">Développer les compétences digitales de nos équipes</p>
-                        </div>
-                    </div>
-                    <div style="display: flex; gap: 15px; align-items: flex-start; flex-wrap: wrap;">
-                        <i class="fas fa-handshake" style="font-size: 1.8rem; color: var(--accent); min-width: 40px;"></i>
-                        <div style="flex: 1;">
-                            <h4 style="margin-bottom: 5px; font-size: clamp(1rem, 3vw, 1.1rem);">Partenariats Stratégiques</h4>
-                            <p style="font-size: clamp(0.8rem, 2.5vw, 0.9rem); opacity: 0.9;">Collaborer avec les leaders mondiaux de la technologie</p>
-                        </div>
-                    </div>
-                    <div style="display: flex; gap: 15px; align-items: flex-start; flex-wrap: wrap;">
-                        <i class="fas fa-leaf" style="font-size: 1.8rem; color: var(--accent); min-width: 40px;"></i>
-                        <div style="flex: 1;">
-                            <h4 style="margin-bottom: 5px; font-size: clamp(1rem, 3vw, 1.1rem);">Innovation Responsable</h4>
-                            <p style="font-size: clamp(0.8rem, 2.5vw, 0.9rem); opacity: 0.9;">Développer des solutions éco-responsables</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div data-aos="fade-up" style="text-align: center; margin-top: 50px; display: flex; flex-wrap: wrap; gap: 15px; justify-content: center;">
-                <a href="#contact" class="btn-primary" style="padding: 12px 30px; font-size: clamp(0.9rem, 3vw, 1rem);">
-                    <i class="fas fa-envelope"></i> Contactez-nous
-                </a>
-                <a href="formulaire-partenariat.html" class="btn-partner" style="padding: 12px 30px; font-size: clamp(0.9rem, 3vw, 1rem);">
-                    <i class="fas fa-handshake"></i> Devenir partenaire
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <div class="stats-section" id="statsSection">
-        <div class="stats-grid" id="statsGrid">
-            <div class="stat-item"><div class="stat-number" data-target="35">0</div><div class="stat-label">Projets réalisés</div></div>
-            <div class="stat-item"><div class="stat-number" data-target="20">0</div><div class="stat-label">Clients satisfaits</div></div>
-            <div class="stat-item"><div class="stat-number" data-target="5">0</div><div class="stat-label">Années d'expérience</div></div>
-            <div class="stat-item"><div class="stat-number" data-target="24">0</div><div class="stat-label">Support 7j/7</div></div>
-        </div>
-    </div>
-
-    <!-- ============================= SECTION SERVICES ============================= -->
-    <section id="services" class="services-section">
-        <div class="section-title" data-aos="fade-up">
-            <h2>Nos Services</h2>
-            <p>Des solutions technologiques adaptées aux besoins de votre entreprise</p>
-        </div>
-
-        <div class="services-grid">
-
-            <!-- Service 1 -->
-            <div class="service-card" data-aos="fade-up">
-                <div class="card-image">
-                    <img src="Maintenance_Administration Réseaux (7).jfif" alt="Maintenance & support informatique">
-                    <div class="icon-badge"><i class="fas fa-desktop"></i></div>
-                </div>
-                <div class="card-body">
-                    <h3>🖥️ Maintenance & support informatique</h3>
-                    <p>Assistance, entretien et maintenance préventive de vos équipements informatiques.</p>
-                </div>
-                <button onclick="openServiceRequestModal('Maintenance & support informatique')" class="btn-service">Commander</button>
-            </div>
-
-            <!-- Service 2 -->
-            <div class="service-card" data-aos="fade-up" data-aos-delay="100">
-                <div class="card-image">
-                    <img src="cybersecurite.jfif" alt="Cybersécurité pour PME">
-                    <div class="icon-badge"><i class="fas fa-shield-alt"></i></div>
-                </div>
-                <div class="card-body">
-                    <h3>🔐 Cybersécurité pour PME</h3>
-                    <p>Protection contre les cybermenaces, audit de sécurité et sécurisation de vos données.</p>
-                </div>
-                <button onclick="openServiceRequestModal('Cybersécurité pour PME')" class="btn-service">Commander</button>
-            </div>
-
-            <!-- Service 3 -->
-            <div class="service-card" data-aos="fade-up" data-aos-delay="200">
-                <div class="card-image">
-                    <img src="Maintenance & Administration Réseaux (7).jpeg" alt="Gestion des réseaux & Wi-Fi">
-                    <div class="icon-badge"><i class="fas fa-network-wired"></i></div>
-                </div>
-                <div class="card-body">
-                    <h3>🌐 Gestion des réseaux & Wi-Fi</h3>
-                    <p>Conception, déploiement et optimisation de vos infrastructures réseau et Wi-Fi.</p>
-                </div>
-                <button onclick="openServiceRequestModal('Gestion des réseaux & Wi-Fi')" class="btn-service">Commander</button>
-            </div>
-
-            <!-- Service 4 -->
-            <div class="service-card" data-aos="fade-up" data-aos-delay="300">
-                <div class="card-image">
-                    <img src="Installation de Caméras de Surveillance.jpeg" alt="CCTV + maintenance">
-                    <div class="icon-badge"><i class="fas fa-video"></i></div>
-                </div>
-                <div class="card-body">
-                    <h3>📹 CCTV + maintenance</h3>
-                    <p>Installation, surveillance et maintenance continue de vos systèmes de vidéosurveillance.</p>
-                </div>
-                <button onclick="openServiceRequestModal('CCTV + maintenance')" class="btn-service">Commander</button>
-            </div>
-
-            <!-- Service 5 -->
-            <div class="service-card" data-aos="fade-up">
-                <div class="card-image">
-                    <img src="Microsoft365.jpg" alt="Microsoft 365 / Google Workspace">
-                    <div class="icon-badge"><i class="fas fa-cloud"></i></div>
-                </div>
-                <div class="card-body">
-                    <h3>☁️ Microsoft 365 / Google Workspace</h3>
-                    <p>Migration, configuration et administration de vos outils collaboratifs cloud.</p>
-                </div>
-                <button onclick="openServiceRequestModal('Microsoft 365 / Google Workspace')" class="btn-service">Commander</button>
-            </div>
-
-            <!-- Service 6 -->
-            <div class="service-card" data-aos="fade-up" data-aos-delay="100">
-                <div class="card-image">
-                    <img src="sauvegarde.jpg" alt="Sauvegarde & récupération des données">
-                    <div class="icon-badge"><i class="fas fa-database"></i></div>
-                </div>
-                <div class="card-body">
-                    <h3>💾 Sauvegarde & récupération des données</h3>
-                    <p>Mise en place de sauvegardes automatiques et plan de reprise d'activité.</p>
-                </div>
-                <button onclick="openServiceRequestModal('Sauvegarde & récupération des données')" class="btn-service">Commander</button>
-            </div>
-
-            <!-- Service 7 -->
-            <div class="service-card" data-aos="fade-up" data-aos-delay="200">
-                <div class="card-image">
-                    <img src="Gemini_Generated_Image_t6f1gqt6f1gqt6f1.jfif" alt="HelpDesk externalisé">
-                    <div class="icon-badge"><i class="fas fa-headset"></i></div>
-                </div>
-                <div class="card-body">
-                    <h3>👨🏾‍💻 HelpDesk externalisé</h3>
-                    <p>Support technique réactif à distance pour assister vos équipes au quotidien.</p>
-                </div>
-                <button onclick="openServiceRequestModal('HelpDesk externalisé')" class="btn-service">Commander</button>
-            </div>
-
-            <!-- Service 8 -->
-            <div class="service-card" data-aos="fade-up" data-aos-delay="300">
-                <div class="card-image">
-                    <img src="grace.jpeg" alt="Formation informatique/cybersécurité">
-                    <div class="icon-badge"><i class="fas fa-user-graduate"></i></div>
-                </div>
-                <div class="card-body">
-                    <h3>🎓 Formation informatique</h3>
-                    <p>Sensibilisation et formations pratiques pour renforcer les compétences de votre personnel.</p>
-                </div>
-                <button onclick="openServiceRequestModal('Formation informatique/cybersécurité')" class="btn-service">Commander</button>
-            </div>
-
-            <!-- Service 9 -->
-            <div class="service-card" data-aos="fade-up">
-                <div class="card-image">
-                    <img src="Gemini_Generated_Image_n6dg16n6dg16n6dg.png" alt="Création sites/applications">
-                    <div class="icon-badge"><i class="fas fa-code"></i></div>
-                </div>
-                <div class="card-body">
-                    <h3>💻 Création sites/applications</h3>
-                    <p>Développement sur mesure de sites web modernes et d'applications d'entreprise.</p>
-                </div>
-                <button onclick="openServiceRequestModal('Création sites/applications')" class="btn-service">Commander</button>
-            </div>
-
-            <!-- Service 10 -->
-            <div class="service-card" data-aos="fade-up" data-aos-delay="100">
-                <div class="card-image">
-                    <img src="Fourniture.jpg" alt="Vente de matériel informatique">
-                    <div class="icon-badge"><i class="fas fa-shopping-cart"></i></div>
-                </div>
-                <div class="card-body">
-                    <h3>🛒 Vente de matériel informatique</h3>
-                    <p>Fourniture, conseil et vente d'équipements informatiques et réseau performants.</p>
-                </div>
-                <button onclick="openServiceRequestModal('Vente de matériel informatique')" class="btn-service">Commander</button>
-            </div>
-
-            <!-- Service Autres Services -->
-            <div class="service-card" data-aos="fade-up" data-aos-delay="400">
-              <div class="card-image">
-                <img src="autre.jfif" alt="Autres Services">
-                <div class="icon-badge"><i class="fas fa-ellipsis-h"></i></div>
-              </div>
-              <div class="card-body">
-                <h3>⚙️ AUTRES SERVICES</h3>
-                <p>Besoin d'une prestation spécifique ou sur-mesure ? Soumettez-nous votre demande personnalisée.</p>
-              </div>
-              <button onclick="openOtherServicesModal()" class="btn-service">Commander</button>
-            </div>
-
-            <!-- Modal Formulaire : Demande de Service Personnalisé -->
-            <div id="otherServicesModal" class="modal">
-              <div class="modal-content">
-                <span class="close-btn" onclick="closeOtherServicesModal()">&times;</span>
-                <h2>Demande d'un autre service</h2>
-                <form id="otherServiceForm" onsubmit="submitOtherServiceRequest(event)">
-                  <div class="form-group">
-                    <label for="clientName">Nom complet</label>
-                    <input type="text" id="clientName" required placeholder="Votre nom">
-                  </div>
-                  <div class="form-group">
-                    <label for="clientEmail">Adresse Email</label>
-                    <input type="email" id="clientEmail" required placeholder="votre@email.com">
-                  </div>
-                  <div class="form-group">
-                    <label for="clientPhone">Téléphone / WhatsApp</label>
-                    <input type="tel" id="clientPhone" required placeholder="+243 ...">
-                  </div>
-                  <div class="form-group">
-                    <label for="serviceTitle">Titre du service souhaité</label>
-                    <input type="text" id="serviceTitle" required placeholder="Ex: Maintenance spécifique, Conseil IT...">
-                  </div>
-                  <div class="form-group">
-                    <label for="serviceDescription">Description détaillée du besoin</label>
-                    <textarea id="serviceDescription" rows="4" required placeholder="Décrivez votre besoin en détail..."></textarea>
-                  </div>
-                  <button type="submit" class="btn-submit">Envoyer la demande</button>
-                </form>
-              </div>
-            </div>
-
-        </div>
-    </section>
-
-    <section id="realisations" class="realisations-section">
-        <div class="section-title">
-            <h2>Nos Réalisations</h2>
-            <p>Découvrez nos projets récents à travers photos et vidéos</p>
-        </div>
-        <div class="realisations-filter" id="realisationsFilter">
-            <button class="filter-btn active" onclick="filterRealisations('all', this)">Tous</button>
-            <button class="filter-btn" onclick="filterRealisations('photo', this)">Photos</button>
-            <button class="filter-btn" onclick="filterRealisations('video', this)">Vidéos</button>
-            <button class="filter-btn" onclick="filterRealisations('reseau', this)">Réseaux</button>
-            <button class="filter-btn" onclick="filterRealisations('surveillance', this)">Surveillance</button>
-            <button class="filter-btn" onclick="filterRealisations('embarque', this)">Systèmes Embarqués</button>
-        </div>
-        <div class="realisations-grid" id="realisationsGrid"></div>
-    </section>
-
-    <!-- ================= SECTION PARTENAIRES ET DIRECTION ================= -->
-    <section id="partenaires" class="partners-section">
-        <div class="section-title" data-aos="fade-down">
-            <h2>Nos Partenaires</h2>
-            <p>Des entreprises de confiance qui nous accompagnent dans notre mission</p>
-        </div>
-
-        <h3 style="text-align: center; color: #004a99; margin-bottom: 40px; font-size: 2rem;">Notre Direction</h3>
-        
-        <div class="direction-grid">
-            <div class="direction-card" data-aos="fade-up">
-                <div class="direction-photo">
-                    <img src="manager principale lukis.jpeg" alt="Msc LUKIS LUBABA">
-                </div>
-                <h3>Msc LUKIS LUBABA</h3>
-                <p class="direction-title">Manager Principal</p>
-                <p class="direction-degree">Master en Informatique des Réseaux</p>
-                <span class="direction-exp"><i class="fas fa-certificate"></i> 7+ ans d'expérience</span>
-                <div class="direction-social">
-                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
-                    <a href="#"><i class="fab fa-whatsapp"></i></a>
-                    <a href="#"><i class="fas fa-envelope"></i></a>
-                </div>
-                <div class="direction-quote">
-                    <i class="fas fa-quote-right"></i> Expert en architecture réseau et sécurité informatique
-                </div>
-            </div>
-
-            <div class="direction-card" data-aos="fade-up" data-aos-delay="100">
-                <div class="direction-photo">
-                    <img src="manager rediomanl.jpg" alt="Ir JORDAN MUKALAMUSI">
-                </div>
-                <h3>Ir JORDAN MUKALAMUSI</h3>
-                <p class="direction-title">Manager Régional</p>
-                <p class="direction-degree">Master en Génie Informatique</p>
-                <span class="direction-exp"><i class="fas fa-certificate"></i> 5+ ans d'expérience</span>
-                <div class="direction-social">
-                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
-                    <a href="#"><i class="fab fa-whatsapp"></i></a>
-                    <a href="#"><i class="fas fa-envelope"></i></a>
-                </div>
-                <div class="direction-quote">
-                    <i class="fas fa-quote-right"></i> Spécialiste en systèmes embarqués et IoT
-                </div>
-            </div>
-
-            <div class="direction-card" data-aos="fade-up" data-aos-delay="200">
-                <div class="direction-photo">
-                    <img src="manager principale (2).jpeg" alt="Ir JOCELINE TWITE">
-                </div>
-                <h3>JOCELINE TWITE</h3>
-                <p class="direction-title">Secrétaire Principal</p>
-                <p class="direction-degree">Ir en Systèmes Informatiques</p>
-                <span class="direction-exp"><i class="fas fa-certificate"></i> 3+ ans d'expérience</span>
-                <div class="direction-social">
-                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
-                    <a href="#"><i class="fab fa-whatsapp"></i></a>
-                    <a href="#"><i class="fas fa-envelope"></i></a>
-                </div>
-                <div class="direction-quote">
-                    <i class="fas fa-quote-right"></i> Experte en gestion de systèmes et administration IT
-                </div>
-            </div>
-            
-            <div class="direction-card" data-aos="fade-up" data-aos-delay="300">
-                <div class="direction-photo">
-                    <img src="grh.jpeg" alt="Gracia NDOMBA">
-                </div>
-                <h3>Gracia NDOMBA</h3>
-                <p class="direction-title">Responsable GRH</p>
-                <p class="direction-degree">Msc gestion humaine et administrative</p>
-                <span class="direction-exp"><i class="fas fa-bolt"></i> 5+ ans d'expérience</span>
-                <div class="direction-social">
-                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
-                    <a href="#"><i class="fab fa-whatsapp"></i></a>
-                    <a href="#"><i class="fas fa-envelope"></i></a>
-                </div>
-                <div class="direction-quote">
-                    <i class="fas fa-quote-right"></i> Expert en gestion de systemes et administration IT au service du capital humain.
-                </div>
-            </div>
-        </div>
-
-        <h3 style="text-align: center; color: #004a99; margin: 60px 0 40px; font-size: 2rem;">Nos Entreprises Partenaires</h3>
-        
-        <div class="partners-grid">
-            <a href="https://mwalimulogistics.com/" target="_blank" class="partner-card" data-aos="fade-up">
-                <div class="partner-logo">
-                    <img src="mwalimu.jpg" alt="Mwalimu Logistics">
-                </div>
-                <h3>Mwalimu Logistics</h3>
-                <p>Solutions logistiques intégrées</p>
-                <span class="partner-link">www.mwalimulogistics.com <i class="fas fa-external-link-alt"></i></span>
-            </a>
-
-            <a href="https://www.thiermarcompany.com/accueil" target="_blank" class="partner-card" data-aos="fade-up" data-aos-delay="100">
-                <div class="partner-logo">
-                    <img src="thiermar.jpg" alt="Thiermar Company">
-                </div>
-                <h3>Thiermar Company</h3>
-                <p>Ingénierie et services</p>
-                <span class="partner-link">www.thiermarcompany.com <i class="fas fa-external-link-alt"></i></span>
-            </a>
-
-            <a href="https://rawbank.com/" target="_blank" class="partner-card" data-aos="fade-up" data-aos-delay="200">
-                <div class="partner-logo">
-                    <img src="rawbank.jpg" alt="RAWBANK">
-                </div>
-                <h3>RAWBANK</h3>
-                <p>Exploitation bancaire</p>
-                <span class="partner-link">www.rawbank.com <i class="fas fa-external-link-alt"></i></span>
-            </a>
-
-            <a href="https://www.malabar-group.com/" target="_blank" class="partner-card" data-aos="fade-up" data-aos-delay="300">
-                <div class="partner-logo">
-                    <img src="malabar.jpg" alt="Malabar Group">
-                </div>
-                <h3>Malabar Group</h3>
-                <p>Commerce et distribution</p>
-                <span class="partner-link">www.malabar-group.com <i class="fas fa-external-link-alt"></i></span>
-            </a>
-        </div>
-    </section>
-
-    <section style="padding: 100px 8%; background: var(--light-bg);">
-        <h3 style="text-align: center; color: #004a99; margin: 0 0 40px; font-size: 2rem;">Nos Équipes Techniques</h3>
-        <div class="team-grid" id="teamsGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 40px; max-width: 1200px; margin: 0 auto;">
-
-        <div class="team-card" data-aos="fade-up" style="background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1); transition: transform 0.3s;">
-                <div class="team-image" style="height: 280px; overflow: hidden;">
-                    <img src="Systèmes Embarqués.jpeg.jpeg" alt="Systèmes Embarqués" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s;">
-                </div>
-                <div class="team-info" style="padding: 25px;">
-                    <h3 style="color: #004a99; margin-bottom: 10px; font-size: 1.4rem;">Systèmes Embarqués</h3>
-                    <p style="color: var(--text-muted); margin-bottom: 15px;">Notre équipe spécialisée en IoT</p>
-                    <div class="team-tags" style="display: flex; gap: 10px;">
-                        <span style="background: var(--light-bg); color: var(--accent); padding: 5px 15px; border-radius: 50px; font-size: 0.8rem; font-weight: 600;">5 experts</span>
-                        <span style="background: var(--light-bg); color: var(--accent); padding: 5px 15px; border-radius: 50px; font-size: 0.8rem; font-weight: 600;">IoT</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="team-card" data-aos="fade-up" data-aos-delay="100" style="background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1); transition: transform 0.3s;">
-                <div class="team-image" style="height: 280px; overflow: hidden;">
-                    <img src="Équipe technique.jpeg" alt="Équipe Technique" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s;">
-                </div>
-                <div class="team-info" style="padding: 25px;">
-                    <h3 style="color: #004a99; margin-bottom: 10px; font-size: 1.4rem;">Équipe Technique</h3>
-                    <p style="color: var(--text-muted); margin-bottom: 15px;">Nos experts à votre service</p>
-                    <div class="team-tags" style="display: flex; gap: 10px;">
-                        <span style="background: var(--light-bg); color: var(--accent); padding: 5px 15px; border-radius: 50px; font-size: 0.8rem; font-weight: 600;">12 ingénieurs</span>
-                        <span style="background: var(--light-bg); color: var(--accent); padding: 5px 15px; border-radius: 50px; font-size: 0.8rem; font-weight: 600;">24/7 Support</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="team-card" data-aos="fade-up" data-aos-delay="200" style="background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1); transition: transform 0.3s;">
-                <div class="team-image" style="height: 280px; overflow: hidden;">
-                    <img src="Gemini_Generated_Image_3fntwk3fntwk3fnt.png" alt="Équipe Technique" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s;">
-                </div>
-                <div class="team-info" style="padding: 25px;">
-                    <h3 style="color: #004a99; margin-bottom: 10px; font-size: 1.4rem;">Équipe Technique</h3>
-                    <p style="color: #6c757d; margin-bottom: 20px; line-height: 1.6; font-size: 0.95rem; font-family: sans-serif;">
-                        Une équipe d'experts multidisciplinaires dédiée à la performance de votre infrastructure. 
-                        Nous combinons savoir-faire technique et réactivité pour garantir la continuité de vos activités numériques 24h/24.
-                    </p>
-                    <div class="team-tags" style="display: flex; gap: 10px;">
-                        <span style="background: var(--light-bg); color: var(--accent); padding: 5px 15px; border-radius: 50px; font-size: 0.8rem; font-weight: 600;">7 ingénieurs</span>
-                        <span style="background: var(--light-bg); color: var(--accent); padding: 5px 15px; border-radius: 50px; font-size: 0.8rem; font-weight: 600;">24/7 Support</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="actualites-section" id="actualites">
-        <div class="section-header">
-            <div class="section-title">
-                <h2>Nos Actualités</h2>
-                <p>Restez informés des dernières nouveautés et événements</p>
-            </div>
-            <a href="#" class="view-all-link" id="viewAllActus">
-                Voir toutes les actualités <i class="fas fa-arrow-right"></i>
-            </a>
-        </div>
-        <div class="actualites-grid" id="actualitesGrid">
-            <div style="text-align: center; grid-column: 1/-1; padding: 60px;">
-                <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: var(--accent);"></i>
-                <p style="margin-top: 15px; color: var(--text-muted);">Chargement des actualités...</p>
-            </div>
-        </div>
-    </section>
-
-    <footer class="footer" id="contact">
-        <div class="footer-grid">
-            <div>
-                <img src="LOGOMS1.jpeg" alt="logo" style="height:60px; margin-bottom:25px;" id="footerLogo">
-                <p>Solutions technologiques professionnelles pour accompagner votre transformation digitale.</p>
-                <div class="social-links">
-                    <a href="https://www.linkedin.com/in/medisoft-service-281aba402/" target="_blank" rel="noopener noreferrer"><i class="fab fa-linkedin-in"></i></a>
-                    <a href="https://x.com/Medisoft0"><i class="fab fa-twitter"></i></a>
-                    <a href="https://www.facebook.com/share/18cU9Y4a8F/?mibextid=wwXIfr"><i class="fab fa-facebook-f"></i></a>
-                    <a href="https://www.instagram.com/medisoft_services?igsh=ZHI4NGl0Ym94enR5"><i class="fab fa-instagram"></i></a>
-                    <a href="https://www.tiktok.com/@lukispurs?_r=1&_t=ZS-95TcUABgWWq" target="_blank" rel="noopener noreferrer"> <i class="fab fa-tiktok"></i> </a>
-                </div>
-            </div>
-            <div>
-                <h4>Services</h4>
-                <ul class="footer-links" id="footerServices"></ul>
-            </div>
-            <div>
-                <h4>Liens utiles</h4>
-                <ul class="footer-links">
-                    <li><a href="#home">Accueil</a></li>
-                    <li><a href="#services">Services</a></li>
-                    <li><a href="#realisations">Réalisations</a></li>
-                    <li><a href="#partenaires">Partenaires</a></li>
-                    <li><a href="cours.html">Découvrez les cours</a></li>
-                </ul>
-            </div>
-            <div class="contact-info">
-                <h4>Contact</h4>
-                <p><i class="fas fa-phone"></i> +243 837 719 329<br>+243 977 173 339</p>
-                <p><i class="fas fa-envelope"></i> medisoftservices01@gmail.com</p>
-                <p><i class="fas fa-map-marker-alt"></i> N°58 Av. Mama Yemo,<br>Q. Industriel, C. Dilala,<br>Kolwezi, RDC</p>
-            </div>
-        </div>
-        <div style="text-align:center; margin-top:40px; padding-top:30px; border-top:1px solid rgba(255,255,255,0.1);">
-            <p>&copy; 2026 Medisoft Services Sarl. Tous droits réservés. | Designed with <i class="fas fa-heart" style="color: var(--accent);"></i> in RDC</p>
-        </div>
-    </footer>
-
-    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
-
-    <script type="module">
-        // =====================================================================
-        // CONFIGURATION SUPABASE UNIQUEMENT
-        // =====================================================================
-        const SUPABASE_URL = 'https://baudravtjntovobysfdn.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable_sJV5_iOYEIpl4a5MWG-HeA_tAqnuZqk';
-        const SUPABASE_BUCKET = 'documents';
-
-        // Credentials admin (auth locale, pas Supabase Auth)
-        const ADMIN_EMAIL = 'admin@medisoft.com';
-        const ADMIN_PASSWORD = 'admin123'; // <--- MODIFIEZ ICI VOTRE MOT DE PASSE
-        const ADMIN_SESSION_KEY = 'medisoftAdminSession';
-
-        let supabaseClient = null;
-        let supabaseReady = false;
-        let currentUser = null;
-        let currentModalType = null;
-        let currentModalId = null;
-        let currentSelectedService = null;
-        let currentRequestPdfUrl = '';
-        let currentRequestPdfName = '';
-        let currentRequestPdfPath = '';
-        let currentActuModalId = null;
-
-        let servicesData = [];
-        let partnersData = [];
-        let realisationsData = [];
-        let messagesData = [];
-        let serviceRequestsData = [];
-        let teamsData = [];
-        let actualitesData = [];
-        let autresServicesData = [];
-        let heroImagesData = []; 
-        let visitorCount = 0;
-        let heroCarouselInterval = null;
-        let currentSlideIndex = 0;
-
-        const directionData = [
-            { name: "Msc LUKIS LUBABA", title: "Manager Principal", degree: "Master en Ingénierie des Systèmes d'Information", exp: "7+ ans", photo: "manager principale lukis.jpeg", quote: "Expert en architecture réseau et sécurité informatique" },
-            { name: "Ir JORDAN MUKALAMUSI", title: "Manager Régional", degree: "Master en Génie Informatique", exp: "6+ ans", photo: "manager rediomanl.jpg", quote: "Spécialiste en systèmes embarqués et IoT" },
-            { name: "JOCELINE TWITE", title: "Secrétaire Principal", degree: "Ir en Systèmes Informatiques", exp: "4+ ans", photo: "manager principale (2).jpeg", quote: "Experte en gestion de systèmes et administration IT" },
-            { name: "GRACIA NDOMBA", title: "Responsable Principal GRH", degree: "Msc Gestion de systèmes et administration appliquée", exp: "4+ ans", photo: "grh.jpeg", quote: "Experte en gestion de systèmes et administration IT au service du capital humain" },
-            { name: "Henock KAYOMBO", title: "Électricien Principal", degree: "Ir en Électricité Industrielle", exp: "4+ ans", photo: "ir ellllllllllllll.jpeg", quote: "Expert en maintenance préventive et mise en conformité" }
-        ];
-
-        // =====================================================================
-        // UTILITAIRES
-        // =====================================================================
-        function showNotification(message, isError = false) {
-            const notification = document.getElementById('notification');
-            const msgEl = document.getElementById('notificationMessage');
-            msgEl.textContent = message;
-            notification.style.transform = 'translateX(0)';
-            notification.style.borderLeftColor = isError ? '#dc2626' : '#00bcd4';
-            setTimeout(() => { notification.style.transform = 'translateX(400px)'; }, 3000);
-        }
-
-        function escapeHtml(str) {
-            if (!str) return '';
-            return String(str).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]);
-        }
-
-        function extractSupabasePath(url) {
-            if (!url) return '';
-            const marker = `/storage/v1/object/public/${SUPABASE_BUCKET}/`;
-            const idx = url.indexOf(marker);
-            return idx !== -1 ? url.substring(idx + marker.length) : '';
-        }
-
-        // =====================================================================
-        // CHARGEMENT SDK SUPABASE
-        // =====================================================================
-        async function loadSupabaseSDK() {
-            if (window.supabase?.createClient) return true;
-            return new Promise((resolve) => {
-                const script = document.createElement('script');
-                script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
-                script.onload = () => resolve(true);
-                script.onerror = () => resolve(false);
-                document.head.appendChild(script);
-            });
-        }
-
-        async function initSupabase() {
-            try {
-                const sdkLoaded = await loadSupabaseSDK();
-                if (!sdkLoaded) { console.warn('⚠️ SDK Supabase non chargé'); return false; }
-                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-                    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
-                });
-                window.supabaseClient = supabaseClient;
-                const { error } = await supabaseClient.storage.from(SUPABASE_BUCKET).list('', { limit: 1 });
-                if (error) console.warn('Bucket Supabase inaccessible (executez le SQL d initialisation) :', error.message);
-                supabaseReady = true;
-                console.log('✅ Supabase initialisé - Bucket:', SUPABASE_BUCKET);
-                return true;
-            } catch (error) {
-                console.error('❌ Erreur init Supabase:', error);
-                supabaseReady = false;
-                return false;
-            }
-        }
-
-        // =====================================================================
-        // UPLOAD PDF VERS SUPABASE
-        // =====================================================================
-        async function uploadPdfToSupabase(file, folder = 'service-requests') {
-            if (!supabaseReady || !supabaseClient) {
-                const ok = await initSupabase();
-                if (!ok) throw new Error('Supabase non disponible');
-            }
-            if (!file) throw new Error('Aucun fichier');
-            const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-            if (!isPdf) throw new Error('Seuls les PDF sont autorisés');
-            if (file.size > 10 * 1024 * 1024) throw new Error('Fichier > 10 MB');
-
-            const timestamp = Date.now();
-            const randomStr = Math.random().toString(36).substring(2, 8);
-            const safeName = file.name.replace(/[^a-zA-Z0-9_.-]/g, '_');
-            const filePath = `${folder}/${timestamp}_${randomStr}_${safeName}`;
-
-            const { error } = await supabaseClient.storage.from(SUPABASE_BUCKET).upload(filePath, file, {
-                cacheControl: '3600', upsert: false, contentType: 'application/pdf'
-            });
-            if (error) throw new Error(`Erreur upload: ${error.message}`);
-
-            const { data: urlData } = supabaseClient.storage.from(SUPABASE_BUCKET).getPublicUrl(filePath);
-            console.log('✅ PDF uploadé:', urlData.publicUrl);
-            return { url: urlData.publicUrl, path: filePath, name: file.name };
-        }
-
-        async function deletePdfFromSupabase(filePath) {
-            if (!supabaseReady || !supabaseClient || !filePath) return false;
-            try {
-                const { error } = await supabaseClient.storage.from(SUPABASE_BUCKET).remove([filePath]);
-                if (error) throw error;
-                return true;
-            } catch (error) { return false; }
-        }
-
-        window.uploadPdfToSupabase = uploadPdfToSupabase;
-        window.deletePdfFromSupabase = deletePdfFromSupabase;
-        window.initSupabase = initSupabase;
-
-        // =====================================================================
-        // GESTION DU CARROUSEL HERO
-        // =====================================================================
-        async function loadHeroCarousel() {
-            try {
-                if (!supabaseReady) await initSupabase();
-                const { data, error } = await supabaseClient.from('hero_carousel').select('*').order('created_at', { ascending: true });
-                if (error) throw error;
-                
-                heroImagesData = data || [];
-                renderHeroCarousel();
-            } catch (error) {
-                console.error("Erreur chargement carrousel:", error);
-                const container = document.getElementById('heroCarouselBg');
-                if (container && container.innerHTML === '') {
-                    container.innerHTML = `<div class="carousel-slide active" style="background-image: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80');"></div>`;
-                }
-            }
-        }
-
-        function renderHeroCarousel() {
-            const container = document.getElementById('heroCarouselBg');
-            if (!container) return;
-
-            if (heroImagesData.length === 0) {
-                container.innerHTML = `<div class="carousel-slide active" style="background-image: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80');"></div>`;
-                return;
-            }
-
-            container.innerHTML = heroImagesData.map((img, index) => `
-                <div class="carousel-slide ${index === 0 ? 'active' : ''}" style="background-image: url('${escapeHtml(img.image_url)}');"></div>
-            `).join('');
-
-            startHeroCarousel();
-        }
-
-        function startHeroCarousel() {
-            if (heroCarouselInterval) clearInterval(heroCarouselInterval);
-            const slides = document.querySelectorAll('#heroCarouselBg .carousel-slide');
-            if (slides.length <= 1) return;
-
-            currentSlideIndex = 0;
-            heroCarouselInterval = setInterval(() => {
-                slides[currentSlideIndex].classList.remove('active');
-                currentSlideIndex = (currentSlideIndex + 1) % slides.length;
-                slides[currentSlideIndex].classList.add('active');
-            }, 5000); 
-        }
-
-        // Gestion Admin du Carrousel
-        async function uploadHeroImage() {
-            const fileInput = document.getElementById('heroImageInput');
-            const file = fileInput.files[0];
-            const btn = document.getElementById('btnUploadHeroImg');
-
-            if (!file) {
-                showNotification("Veuillez sélectionner une image.", true);
-                return;
-            }
-
-            const validTypes = ['image/jpeg', 'image/png', 'image/jfif', 'image/webp'];
-            if (!validTypes.includes(file.type) && !file.name.toLowerCase().match(/\.(jpg|jpeg|png|jfif|webp)$/)) {
-                showNotification("Format non supporté. Utilisez JPG, PNG, JFIF ou WEBP.", true);
-                return;
-            }
-            if (file.size > 5 * 1024 * 1024) {
-                showNotification("L'image ne doit pas dépasser 5 MB.", true);
-                return;
-            }
-
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Upload...';
-
-            try {
-                const fileExt = file.name.split('.').pop();
-                const fileName = `hero_${Date.now()}.${fileExt}`;
-                const filePath = `hero-carousel/${fileName}`;
-
-                const { error: uploadError } = await supabaseClient.storage
-                    .from(SUPABASE_BUCKET) 
-                    .upload(filePath, file, { cacheControl: '3600', upsert: false });
-
-                if (uploadError) throw uploadError;
-
-                const { data: urlData } = supabaseClient.storage.from(SUPABASE_BUCKET).getPublicUrl(filePath);
-                
-                const { error: dbError } = await supabaseClient.from('hero_carousel').insert({
-                    image_url: urlData.publicUrl
-                });
-
-                if (dbError) throw dbError;
-
-                showNotification("✅ Image ajoutée au carrousel !");
-                fileInput.value = '';
-                await loadHeroCarousel(); 
-                await renderAdminHeroList(); 
-
-            } catch (error) {
-                console.error("Erreur upload image:", error);
-                showNotification("Erreur : " + error.message, true);
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-upload"></i> Uploader et Ajouter';
-            }
-        }
-
-        async function renderAdminHeroList() {
-            const container = document.getElementById('adminHeroCarouselList');
-            if (!container) return;
-
-            if (heroImagesData.length === 0) {
-                container.innerHTML = '<p style="color: #64748b; grid-column: 1/-1;">Aucune image dans le carrousel.</p>';
-                return;
-            }
-
-            container.innerHTML = heroImagesData.map(img => `
-                <div style="background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
-                    <img src="${escapeHtml(img.image_url)}" style="width: 100%; height: 120px; object-fit: cover;">
-                    <div style="padding: 10px; text-align: center;">
-                        <button onclick="deleteHeroImage(${img.id}, '${escapeHtml(extractSupabasePath(img.image_url))}')" style="background: #dc2626; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 0.8rem; width: 100%;">
-                            <i class="fas fa-trash"></i> Supprimer
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        async function deleteHeroImage(id, filePath) {
-            if (!confirm("Voulez-vous vraiment supprimer cette image ?")) return;
-
-            try {
-                const { error: dbError } = await supabaseClient.from('hero_carousel').delete().eq('id', id);
-                if (dbError) throw dbError;
-
-                if (filePath && filePath !== '') {
-                    await supabaseClient.storage.from(SUPABASE_BUCKET).remove([filePath]);
-                }
-
-                showNotification("✅ Image supprimée.");
-                await loadHeroCarousel();
-                await renderAdminHeroList();
-
-            } catch (error) {
-                console.error("Erreur suppression:", error);
-                showNotification("Erreur lors de la suppression.", true);
-            }
-        }
-
-        window.uploadHeroImage = uploadHeroImage;
-        window.deleteHeroImage = deleteHeroImage;
-        window.renderAdminHeroList = renderAdminHeroList;
-
-        // =====================================================================
-        // DEMANDE DE SERVICE
-        // =====================================================================
-        function openServiceRequest(serviceName, serviceId) {
-            currentSelectedService = { name: serviceName, id: serviceId || '' };
-            document.getElementById('modalServiceTitle').innerHTML = `<i class="fas fa-cog"></i> Demande pour : ${escapeHtml(serviceName)}`;
-            document.getElementById('selectedServiceName').value = serviceName;
-            document.getElementById('requestFullName').value = '';
-            document.getElementById('requestEmail').value = '';
-            document.getElementById('requestPhone').value = '';
-            document.getElementById('requestCompany').value = '';
-            document.getElementById('requestDate').value = '';
-            document.getElementById('requestMessage').value = '';
-            const pdfInput = document.getElementById('requestPdfInput');
-            const pdfName = document.getElementById('requestPdfName');
-            if (pdfInput) pdfInput.value = '';
-            if (pdfName) pdfName.textContent = 'Aucun fichier sélectionné';
-            currentRequestPdfUrl = '';
-            currentRequestPdfName = '';
-            currentRequestPdfPath = '';
-            document.getElementById('serviceRequestModal').classList.add('active');
-        }
-
-        function openServiceRequestModal(serviceName) {
-            openServiceRequest(serviceName, '');
-        }
-
-        window.openServiceRequest = openServiceRequest;
-        window.openServiceRequestModal = openServiceRequestModal;
-
-        function closeServiceRequestModal() {
-            document.getElementById('serviceRequestModal').classList.remove('active');
-            currentSelectedService = null;
-            currentRequestPdfUrl = '';
-            currentRequestPdfName = '';
-            currentRequestPdfPath = '';
-            const pdfInput = document.getElementById('requestPdfInput');
-            const pdfName = document.getElementById('requestPdfName');
-            if (pdfInput) pdfInput.value = '';
-            if (pdfName) pdfName.textContent = 'Aucun fichier sélectionné';
-        }
-        window.closeServiceRequestModal = closeServiceRequestModal;
-
-        // =====================================================================
-        // SÉLECTION PDF
-        // =====================================================================
-        async function handleServiceRequestPdfSelection(event) {
-            const file = event.target.files?.[0];
-            const pdfNameBox = document.getElementById('requestPdfName');
-
-            if (!file) {
-                currentRequestPdfUrl = '';
-                currentRequestPdfName = '';
-                currentRequestPdfPath = '';
-                if (pdfNameBox) pdfNameBox.textContent = 'Aucun fichier sélectionné';
-                return;
-            }
-
-            const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-            if (!isPdf) {
-                event.target.value = '';
-                if (pdfNameBox) pdfNameBox.textContent = '❌ Format non autorisé. Sélectionnez un PDF.';
-                showNotification('Seuls les fichiers PDF sont acceptés.', true);
-                return;
-            }
-
-            if (file.size > 10 * 1024 * 1024) {
-                event.target.value = '';
-                if (pdfNameBox) pdfNameBox.textContent = '❌ Fichier trop volumineux (max 10 MB).';
-                showNotification('Le fichier ne doit pas dépasser 10 MB.', true);
-                return;
-            }
-
-            if (pdfNameBox) pdfNameBox.textContent = '⏳ Upload en cours vers Supabase...';
-
-            try {
-                const result = await uploadPdfToSupabase(file, 'service-requests');
-                currentRequestPdfUrl = result.url;
-                currentRequestPdfName = result.name;
-                currentRequestPdfPath = result.path;
-                if (pdfNameBox) pdfNameBox.textContent = `✅ ${file.name} (prêt à être envoyé)`;
-                showNotification('✅ PDF uploadé avec succès !');
-            } catch (error) {
-                console.error('Erreur upload PDF:', error);
-                currentRequestPdfUrl = '';
-                currentRequestPdfName = '';
-                currentRequestPdfPath = '';
-                if (pdfNameBox) pdfNameBox.textContent = `❌ ${error.message}`;
-                showNotification(error.message, true);
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const requestPdfInput = document.getElementById('requestPdfInput');
-            if (requestPdfInput) requestPdfInput.addEventListener('change', handleServiceRequestPdfSelection);
-        });
-
-        // =====================================================================
-        // SOUMISSION DEMANDE
-        // =====================================================================
-        async function submitServiceRequest() {
-            const fullName = document.getElementById('requestFullName').value.trim();
-            const email = document.getElementById('requestEmail').value.trim();
-            const phone = document.getElementById('requestPhone').value.trim();
-            const company = document.getElementById('requestCompany').value.trim();
-            const date = document.getElementById('requestDate').value;
-            const message = document.getElementById('requestMessage').value.trim();
-            const serviceName = document.getElementById('selectedServiceName').value;
-
-            if (!fullName || !email || !phone) {
-                showNotification("Veuillez remplir tous les champs obligatoires (*)", true);
-                return;
-            }
-            if (!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
-                showNotification("Email invalide", true);
-                return;
-            }
-
-            const submitBtn = document.getElementById('submitRequestBtn');
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi en cours...';
-            }
-
-            const dateFormatted = new Date().toLocaleDateString('fr-FR', {
-                day: '2-digit', month: '2-digit', year: 'numeric',
-                hour: '2-digit', minute: '2-digit'
-            });
-
-            try {
-                const { error } = await supabaseClient.from('service_requests').insert({
-                    service_name: serviceName,
-                    service_id: currentSelectedService?.id || '',
-                    full_name: fullName,
-                    email: email,
-                    phone: phone,
-                    company: company || '',
-                    preferred_date: date || '',
-                    message: message || '',
-                    pdf_url: currentRequestPdfUrl || '',
-                    pdf_name: currentRequestPdfName || '',
-                    pdf_path: currentRequestPdfPath || '',
-                    status: 'pending',
-                    date_formatted: dateFormatted
-                });
-                if (error) throw error;
-
-                showNotification("✅ Votre demande a été envoyée ! Nous vous contacterons sous 24h.");
-                closeServiceRequestModal();
-            } catch (error) {
-                console.error('Erreur envoi:', error);
-                showNotification("Erreur lors de l'envoi.", true);
-            } finally {
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Envoyer la demande';
-                }
-            }
-        }
-        window.submitServiceRequest = submitServiceRequest;
-
-        // =====================================================================
-        // AUTRES SERVICES (formulaire personnalisé)
-        // =====================================================================
-        function openOtherServicesModal() {
-            document.getElementById('otherServicesModal').style.display = 'block';
-        }
-        function closeOtherServicesModal() {
-            document.getElementById('otherServicesModal').style.display = 'none';
-        }
-        window.openOtherServicesModal = openOtherServicesModal;
-        window.closeOtherServicesModal = closeOtherServicesModal;
-
-        async function submitOtherServiceRequest(e) {
-            e.preventDefault();
-
-            const fullName = document.getElementById('clientName').value.trim();
-            const email = document.getElementById('clientEmail').value.trim();
-            const phone = document.getElementById('clientPhone').value.trim();
-            const serviceTitle = document.getElementById('serviceTitle').value.trim();
-            const description = document.getElementById('serviceDescription').value.trim();
-
-            if (!fullName || !email || !phone || !serviceTitle || !description) {
-                showNotification("Veuillez remplir tous les champs.", true);
-                return;
-            }
-            if (!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
-                showNotification("Email invalide", true);
-                return;
-            }
-
-            const submitBtn = e.target.querySelector('.btn-submit');
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi en cours...';
-            }
-
-            const dateFormatted = new Date().toLocaleDateString('fr-FR', {
-                day: '2-digit', month: '2-digit', year: 'numeric',
-                hour: '2-digit', minute: '2-digit'
-            });
-
-            try {
-                if (!supabaseReady) await initSupabase();
-
-                const { error } = await supabaseClient.from('autres_services').insert({
-                    full_name: fullName,
-                    email: email,
-                    phone: phone,
-                    service_title: serviceTitle,
-                    description: description,
-                    status: 'pending',
-                    date_formatted: dateFormatted
-                });
-                if (error) throw error;
-
-                showNotification("✅ Votre demande a été envoyée ! Notre équipe vous contactera sous peu.");
-                document.getElementById('otherServiceForm').reset();
-                closeOtherServicesModal();
-            } catch (error) {
-                console.error("Erreur envoi autre service :", error);
-                showNotification("Une erreur est survenue lors de l'envoi. Veuillez réessayer.", true);
-            } finally {
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = 'Envoyer la demande';
-                }
-            }
-        }
-        window.submitOtherServiceRequest = submitOtherServiceRequest;
-
-        // =====================================================================
-        // INITIALISATION GÉNÉRALE
-        // =====================================================================
-        document.addEventListener('DOMContentLoaded', async () => {
-            
-            // --- GESTION DU MENU MOBILE (CORRIGÉ) ---
-            const menuToggle = document.getElementById('menuToggle');
-            const navMenu = document.getElementById('navMenu');
-            
-            if (menuToggle && navMenu) {
-                menuToggle.addEventListener('click', () => {
-                    navMenu.classList.toggle('active');
-                    const icon = menuToggle.querySelector('i');
-                    if (navMenu.classList.contains('active')) {
-                        icon.classList.remove('fa-bars');
-                        icon.classList.add('fa-times');
-                    } else {
-                        icon.classList.remove('fa-times');
-                        icon.classList.add('fa-bars');
-                    }
-                });
-                
-                navMenu.querySelectorAll('a').forEach(link => {
-                    link.addEventListener('click', () => {
-                        navMenu.classList.remove('active');
-                        const icon = menuToggle.querySelector('i');
-                        icon.classList.remove('fa-times');
-                        icon.classList.add('fa-bars');
-                    });
-                });
-            }
-
-            // --- INITIALISATION SUPABASE ET DONNÉES ---
-            const isInit = await initSupabase();
-            
-            if (isInit) {
-                await loadHeroCarousel(); 
-            }
-
-            // Initialiser AOS (Animations)
-            if (typeof AOS !== 'undefined') {
-                AOS.init({ duration: 800, once: true });
-            }
-
-            // Gérer le loader
-            const loader = document.getElementById('loader');
-            if (loader) {
-                setTimeout(() => {
-                    loader.classList.add('hidden');
-                }, 1000);
-            }
-        });
-
-        // =====================================================================
-        // FONCTIONS DU PANNEAU ADMIN (GLOBALES)
-        // =====================================================================
-        window.handleAdminClick = function() {
-            const isLoggedIn = localStorage.getItem(ADMIN_SESSION_KEY);
-            
-            if (isLoggedIn) {
-                window.openAdminPanel();
-            } else {
-                const password = prompt("Veuillez entrer le mot de passe Administrateur :");
-                
-                if (password === ADMIN_PASSWORD) { 
-                    localStorage.setItem(ADMIN_SESSION_KEY, 'true');
-                    window.openAdminPanel();
-                    showNotification("✅ Connexion réussie");
-                } else if (password !== null) {
-                    showNotification("❌ Mot de passe incorrect", true);
-                }
-            }
-        };
-
-        window.openAdminPanel = async function() {
-            const panel = document.getElementById('adminPanel');
-            const container = document.getElementById('adminContainer');
-            
-            if (!panel || !container) return;
-            
-            panel.classList.add('active');
-            
-            container.innerHTML = `
-                <div class="admin-header">
-                    <h2><i class="fas fa-user-shield"></i> Tableau de Bord Admin</h2>
-                    <button class="btn-logout" onclick="window.logoutAdmin()">Déconnexion</button>
-                </div>
-                <div style="padding: 50px; text-align: center;">
-                    <i class="fas fa-spinner fa-spin" style="font-size: 3rem; color: var(--accent);"></i>
-                    <p>Chargement des données...</p>
-                </div>
-            `;
-
-            await loadHeroCarousel(); 
-            window.renderAdminPanel(container);
-        };
-
-        window.renderAdminPanel = function(container) {
-            container.innerHTML = `
-                <div class="admin-header">
-                    <h2><i class="fas fa-user-shield"></i> Tableau de Bord Admin</h2>
-                    <button class="btn-logout" onclick="window.logoutAdmin()">Déconnexion</button>
-                </div>
-                
-                <div class="admin-section">
-                    <h3><i class="fas fa-images"></i> Gestion du Carrousel d'Accueil</h3>
-                    
-                    <div style="background: #f8fafc; padding: 20px; border-radius: 15px; margin-bottom: 30px; border: 1px solid #e2e8f0;">
-                        <h4 style="margin-bottom: 15px; color: #004a99;">Ajouter une nouvelle image</h4>
-                        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                            <input type="file" id="heroImageInput" accept="image/*" style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 8px; background: white;">
-                            <button class="btn-add" onclick="window.uploadHeroImage()" id="btnUploadHeroImg" style="margin: 0;">
-                                <i class="fas fa-upload"></i> Uploader et Ajouter
-                            </button>
-                        </div>
-                        <p style="font-size: 0.8rem; color: #64748b; margin-top: 10px;">Formats acceptés : JPG, PNG, JFIF, WEBP (Max 5MB).</p>
-                    </div>
-
-                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px;" id="adminHeroCarouselList">
-                        <!-- Injecté par la fonction renderAdminHeroList() -->
-                    </div>
-                </div>
-            `;
-
-            window.renderAdminHeroList();
-        };
-
-        window.logoutAdmin = function() {
-            localStorage.removeItem(ADMIN_SESSION_KEY);
-            document.getElementById('adminPanel').classList.remove('active');
-            showNotification("Vous êtes déconnecté.");
-        };
-
-        window.addEventListener('click', (e) => {
-            const panel = document.getElementById('adminPanel');
-            if (e.target === panel) {
-                panel.classList.remove('active');
-            }
-        });
-    </script>
-</body>
-</html>
+<!-- ===== CARROUSEL D ACCUEIL (géré par l admin / Supabase) : à coller juste AVANT </body>, après les autres scripts ===== -->
+<script>
+/* Medisoft Services - Carrousel d'accueil géré par l'admin (Supabase)
+ * Installation : coller ce fichier dans une balise <script> juste avant </body>
+ * (après les autres scripts), ou l'inclure avec <script src="hero-carousel.js"></script>. */
+(function () {
+  'use strict';
+  const BUCKET = 'hero', TABLE = 'hero_slides', MAX_MB = 8;
+  const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', jfif: 'image/jpeg', pjpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', bmp: 'image/bmp' };
+  let sb = null, slides = [], interval = 5, timer = null, cur = 0;
+
+  const css = document.createElement('style');
+  css.textContent = `
+  .hero{overflow:hidden}
+  .hc-slides{position:absolute;inset:0;z-index:0}
+  .hc-slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.2s ease;transform:scale(1)}
+  .hc-slide.on{opacity:1;animation:hcZoom 9s ease-out forwards}
+  @keyframes hcZoom{from{transform:scale(1)}to{transform:scale(1.08)}}
+  .hc-dots{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:3}
+  .hc-dot{width:11px;height:11px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.45);cursor:pointer;transition:.3s}
+  .hc-dot.on{background:#00bcd4;transform:scale(1.3)}
+  .hc-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:46px;height:46px;border-radius:50%;border:0;background:rgba(10,25,47,.55);color:#fff;cursor:pointer;font-size:1rem;backdrop-filter:blur(4px);transition:.3s}
+  .hc-arrow:hover{background:#00bcd4}.hc-prev{left:20px}.hc-next{right:20px}
+  @media(max-width:600px){.hc-arrow{display:none}}
+  .hc-admin-bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+  .hc-admin-bar select{padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;font:inherit}
+  .hc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+  .hc-item{background:#fff;border:1px solid #e5eaf2;border-radius:14px;overflow:hidden}
+  .hc-item img{width:100%;height:140px;object-fit:cover;display:block;background:#f1f5f9}
+  .hc-item.off img{opacity:.35;filter:grayscale(1)}
+  .hc-tools{display:flex;gap:6px;flex-wrap:wrap;padding:10px}
+  .hc-tools button,.hc-tools label{border:0;border-radius:8px;padding:6px 10px;font:600 .78rem Poppins,sans-serif;cursor:pointer;background:#eef2f7;color:#0f172a}
+  .hc-tools button:hover,.hc-tools label:hover{background:#00bcd4;color:#fff}
+  .hc-tools .del{background:#dc2626;color:#fff}.hc-empty{color:#64748b;padding:20px 0}`;
+  document.head.appendChild(css);
+
+  const toast = (m, err) => {
+    const x = document.getElementById('notification'), t = document.getElementById('notificationMessage'); if (!x) return;
+    t.textContent = m; x.style.transform = 'translateX(0)'; x.style.borderLeftColor = err ? '#dc2626' : '#00bcd4';
+    setTimeout(() => x.style.transform = 'translateX(400px)', 3000);
+  };
+  const extOf = n => (n.split('.').pop() || '').toLowerCase();
+
+  /* ---------- Côté public : carrousel ---------- */
+  function go(i) {
+    const els = document.querySelectorAll('.hc-slide'), dots = document.querySelectorAll('.hc-dot');
+    if (!els.length) return;
+    cur = (i + els.length) % els.length;
+    els.forEach((e, k) => { e.classList.remove('on'); if (k === cur) { void e.offsetWidth; e.classList.add('on'); } });
+    dots.forEach((d, k) => d.classList.toggle('on', k === cur));
+  }
+  function play() { clearInterval(timer); if (document.querySelectorAll('.hc-slide').length > 1) timer = setInterval(() => go(cur + 1), interval * 1000); }
+
+  function renderHero() {
+    const hero = document.getElementById('home'); if (!hero) return;
+    hero.querySelectorAll('.hc-slides,.hc-dots,.hc-arrow').forEach(e => e.remove());
+    clearInterval(timer);
+    const act = slides.filter(s => s.active); if (!act.length) return; // sinon on garde le fond d'origine
+    const box = document.createElement('div'); box.className = 'hc-slides';
+    act.forEach(s => { const d = document.createElement('div'); d.className = 'hc-slide'; d.style.backgroundImage = 'url("' + s.image_url + '")'; box.appendChild(d); new Image().src = s.image_url; });
+    hero.prepend(box);
+    if (act.length > 1) {
+      const dots = document.createElement('div'); dots.className = 'hc-dots';
+      act.forEach((_, i) => { const b = document.createElement('button'); b.className = 'hc-dot'; b.setAttribute('aria-label', 'Image ' + (i + 1)); b.onclick = () => { go(i); play(); }; dots.appendChild(b); });
+      hero.appendChild(dots);
+      [['prev', '‹', -1], ['next', '›', 1]].forEach(a => { const b = document.createElement('button'); b.className = 'hc-arrow hc-' + a[0]; b.textContent = a[1]; b.setAttribute('aria-label', a[0]); b.onclick = () => { go(cur + a[2]); play(); }; hero.appendChild(b); });
+    }
+    go(0); play();
+  }
+
+  async function loadAll() {
+    const { data } = await sb.from(TABLE).select('*').order('position', { ascending: true }).order('created_at', { ascending: true });
+    slides = data || [];
+    const r = await sb.from('site_content').select('data').eq('key', 'hero_settings').maybeSingle();
+    if (r.data && r.data.data && r.data.data.interval) interval = +r.data.data.interval || 5;
+  }
+
+  /* ---------- Côté admin ---------- */
+  async function refreshAll() { await loadAll(); renderHero(); renderAdmin(); }
+
+  async function uploadFile(file) {
+    const ext = extOf(file.name);
+    if (!MIME[ext] && !/^image\//.test(file.type)) throw new Error(file.name + ' : format non supporté');
+    if (file.size > MAX_MB * 1048576) throw new Error(file.name + ' : dépasse ' + MAX_MB + ' MB');
+    const e = MIME[ext] ? ext : 'jpg';
+    const path = 'slides/' + Date.now() + '_' + Math.random().toString(36).slice(2, 7) + '.' + e;
+    const { error } = await sb.storage.from(BUCKET).upload(path, file, { contentType: MIME[e], cacheControl: '3600', upsert: false });
+    if (error) throw error;
+    return { path, url: sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl };
+  }
+
+  async function addFiles(files) {
+    let pos = slides.reduce((m, s) => Math.max(m, s.position || 0), 0), ok = 0;
+    for (const f of files) {
+      try {
+        const u = await uploadFile(f);
+        const { error } = await sb.from(TABLE).insert({ image_url: u.url, image_path: u.path, position: ++pos, active: true });
+        if (error) throw error; ok++;
+      } catch (e) { toast(e.message || 'Erreur upload', true); }
+    }
+    if (ok) toast('✅ ' + ok + ' image(s) ajoutée(s)');
+    await refreshAll();
+  }
+  async function replaceFile(id, file) {
+    const s = slides.find(x => x.id === id); if (!s || !file) return;
+    try {
+      const u = await uploadFile(file);
+      const { error } = await sb.from(TABLE).update({ image_url: u.url, image_path: u.path }).eq('id', id);
+      if (error) throw error;
+      if (s.image_path) await sb.storage.from(BUCKET).remove([s.image_path]);
+      toast('✅ Image remplacée');
+    } catch (e) { toast(e.message || 'Erreur', true); }
+    await refreshAll();
+  }
+  async function toggle(id) { const s = slides.find(x => x.id === id); await sb.from(TABLE).update({ active: !s.active }).eq('id', id); await refreshAll(); }
+  async function remove(id) {
+    if (!confirm('Supprimer cette image du carrousel ?')) return;
+    const s = slides.find(x => x.id === id);
+    if (s && s.image_path) await sb.storage.from(BUCKET).remove([s.image_path]);
+    await sb.from(TABLE).delete().eq('id', id); toast('Image supprimée'); await refreshAll();
+  }
+  async function move(id, d) {
+    const i = slides.findIndex(x => x.id === id), j = i + d; if (j < 0 || j >= slides.length) return;
+    const a = slides[i], b = slides[j];
+    // on réécrit toutes les positions pour éviter les doublons
+    const order = slides.map(x => x.id); order[i] = b.id; order[j] = a.id;
+    await Promise.all(order.map((oid, k) => sb.from(TABLE).update({ position: k + 1 }).eq('id', oid)));
+    await refreshAll();
+  }
+  async function saveInterval(v) {
+    interval = +v;
+    const { error } = await sb.from('site_content').upsert({ key: 'hero_settings', data: { interval: interval }, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+    toast(error ? 'Erreur : ' + error.message : '✅ Vitesse enregistrée', !!error); renderHero();
+  }
+
+  function renderAdmin() {
+    const pane = document.getElementById('hcPane'); if (!pane) return;
+    pane.innerHTML = `<div class="admin-section"><h3><i class="fas fa-images"></i> Carrousel d'accueil</h3>
+      <div class="hc-admin-bar">
+        <input type="file" id="hcFiles" multiple accept="image/*,.jfif,.jpg,.jpeg,.png,.webp,.gif,.avif" hidden>
+        <button class="btn-add" id="hcAdd" style="margin:0"><i class="fas fa-plus"></i> Ajouter des images</button>
+        <label>Changement toutes les
+          <select id="hcInt">${[3, 4, 5, 6, 8, 10].map(v => `<option value="${v}" ${v === interval ? 'selected' : ''}>${v} s</option>`).join('')}</select></label>
+        <small style="color:#64748b">Formats : jpg, jfif, png, webp, gif, avif — max ${MAX_MB} MB</small>
+      </div>
+      ${slides.length ? '<div class="hc-list">' + slides.map((s, i) => `
+        <div class="hc-item ${s.active ? '' : 'off'}">
+          <img src="${s.image_url}" alt="Slide ${i + 1}" loading="lazy">
+          <div class="hc-tools">
+            <button data-a="up" data-id="${s.id}" title="Monter">⬅</button>
+            <button data-a="down" data-id="${s.id}" title="Descendre">➡</button>
+            <button data-a="tog" data-id="${s.id}">${s.active ? '👁 Visible' : '🚫 Masquée'}</button>
+            <label>🔄 Remplacer<input type="file" accept="image/*,.jfif" data-rep="${s.id}" hidden></label>
+            <button class="del" data-a="del" data-id="${s.id}">🗑</button>
+          </div></div>`).join('') + '</div>' : '<p class="hc-empty">Aucune image. Le fond par défaut est affiché sur le site. Ajoutez vos photos pour activer le carrousel.</p>'}
+    </div>`;
+    const inp = pane.querySelector('#hcFiles');
+    pane.querySelector('#hcAdd').onclick = () => inp.click();
+    inp.onchange = () => { if (inp.files.length) addFiles([...inp.files]); };
+    pane.querySelector('#hcInt').onchange = e => saveInterval(e.target.value);
+    pane.querySelectorAll('[data-rep]').forEach(i => i.onchange = () => replaceFile(i.dataset.rep, i.files[0]));
+    pane.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+      const id = b.dataset.id, a = b.dataset.a;
+      if (a === 'up') move(id, -1); else if (a === 'down') move(id, 1); else if (a === 'tog') toggle(id); else if (a === 'del') remove(id);
+    });
+  }
+
+  // Ajoute l'onglet "Accueil" dans le tableau de bord admin existant
+  function injectTab(box) {
+    const nav = box.querySelector('.ms-tabs');
+    if (!nav || document.getElementById('hcTab')) return;
+    const tab = document.createElement('button'); tab.className = 'ms-tab'; tab.id = 'hcTab';
+    tab.innerHTML = '<i class="fas fa-photo-film"></i> Accueil';
+    const pane = document.createElement('div'); pane.className = 'ms-pane'; pane.id = 'hcPane';
+    nav.appendChild(tab);
+    const lastPane = [...box.querySelectorAll('.ms-pane')].pop();
+    (lastPane || nav).after(pane);
+    tab.onclick = () => {
+      box.querySelectorAll('.ms-tab').forEach(b => b.classList.remove('on'));
+      box.querySelectorAll('.ms-pane').forEach(p => p.classList.remove('on'));
+      tab.classList.add('on'); pane.classList.add('on'); renderAdmin();
+    };
+    renderAdmin();
+  }
+  function watchAdmin() {
+    const box = document.getElementById('adminContainer'); if (!box) return;
+    const tryInject = () => injectTab(box);
+    new MutationObserver(() => { setTimeout(tryInject, 80); }).observe(box, { childList: true });
+  }
+
+  (async function start() {
+    for (let i = 0; i < 100 && !window.supabaseClient; i++) await new Promise(r => setTimeout(r, 300));
+    sb = window.supabaseClient; if (!sb) return;
+    try { await loadAll(); renderHero(); } catch (e) { console.warn('Carrousel :', e); }
+    watchAdmin();
+  })();
+})();
+</script>
